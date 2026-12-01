@@ -274,7 +274,7 @@ body{background:#0a0a10;overflow-x:hidden}
 .tiny:hover{color:#fff;border-color:var(--brand)}
 ol{list-style:none;padding:0;margin:0}
 li{position:relative;overflow:hidden;border-radius:12px;background:#0d0d15;transition:background .18s}
-.song-front{display:flex;align-items:center;gap:12px;padding:10px 8px;position:relative;z-index:1;background:#0d0d15;cursor:pointer;transition:background .18s,transform .22s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.song-front{display:flex;align-items:center;gap:12px;padding:10px 8px;position:relative;z-index:1;background:#0d0d15;cursor:pointer;transition:background .18s,transform .22s cubic-bezier(.22,.61,.36,1)}
 li:hover .song-front{background:#171722}li.cur .song-front{background:#1b1b28}
 .song-del{position:absolute;right:0;top:0;bottom:0;width:82px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(135deg,#ff4d6d,#ff7a59);color:#fff;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;z-index:0;opacity:0;transition:opacity .16s}
 li.swiping .song-del,li.swiped .song-del{opacity:1}
@@ -315,6 +315,8 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .ft .inner{position:relative;z-index:1;max-width:520px;width:100%;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 20px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 .ftbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 .ftmeta{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+/* 底部控制区：始终贴底，尺寸不随屏幕缩小 */
+.ftbottom{position:relative;z-index:20;flex:0 0 auto;padding-top:2px}
 .fttop{position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;min-height:40px;flex:0 0 auto}
 .ftmenu{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:22px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:4px 6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .fthandle{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.38)}
@@ -345,7 +347,7 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .dwitem .dm{width:100%;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:center}.dwitem .dn{display:block;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dwitem.on .dn{color:var(--brand)}
 .dwitem .dd{display:block;font-size:10px;color:var(--sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dwitem .ddt{display:inline-block;white-space:nowrap}.dwitem.on .dd.marquee{text-overflow:clip}.dwitem.on .dd.marquee .ddt{animation:ddmarquee var(--dd-dur,4s) ease-in-out infinite alternate}@keyframes ddmarquee{from{transform:translateX(0)}to{transform:translateX(var(--dd-shift,0px))}}.dwitem .dc{font-size:11px;color:var(--sub)}
 .dwfoot{padding:13px 22px 0;font-size:11px;color:var(--sub);text-align:center;border-top:1px solid var(--line)}
-.ftcover{position:relative;width:min(62vw,270px);height:min(62vw,270px);border-radius:50%;margin:6px auto 10px;flex:0 1 auto;min-height:0;
+.ftcover{position:relative;width:min(62vw,270px);height:min(62vw,270px);border-radius:50%;margin:6px auto 10px;flex:0 0 auto;
  box-shadow:0 22px 55px rgba(0,0,0,.4)}
 .vinyl{position:absolute;inset:0;border-radius:50%;overflow:hidden;
  background:repeating-radial-gradient(circle at 50% 50%,#16161c 0px,#16161c 2px,#24242c 3px,#24242c 4px);
@@ -361,9 +363,10 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
  background:linear-gradient(90deg,#e6e6ec,#9a9aa2);box-shadow:0 3px 8px rgba(0,0,0,.55);transform-origin:top center;transform:rotate(30deg);transition:transform .35s}
 .tonearm.playing{transform:rotate(19deg)}
 .tonearm::after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:15px;height:11px;border-radius:2px;background:#c9c9d0}
-.lyrics{text-align:center;margin:0 0 10px;flex:0 1 auto;min-height:0;max-height:96px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.ly{font-size:13px;color:rgba(255,255,255,.5);margin:5px 0;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s}
-.ly.cur{font-size:21px;font-weight:700;color:#fff;margin:9px 0;white-space:normal;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+/* 歌词区：随屏幕剩余高度伸缩，大屏显示多行，小屏显示少行（不出现滚动条） */
+.lyrics{text-align:center;margin:0 0 10px;flex:1 1 auto;min-height:0;max-height:none;display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:1px}
+.ly{display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:13px;color:rgba(255,255,255,.5);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s,font-size .2s;min-width:0}
+.ly.cur{font-size:21px;font-weight:700;color:#fff;line-height:1.35;white-space:normal;padding:5px 0;text-shadow:0 2px 12px rgba(0,0,0,.5);flex:1 1 auto;max-height:45%;overflow:hidden}
 .singer{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;max-width:100%;flex:0 0 auto}
 .ttline{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
 .singer .tt{font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -394,6 +397,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
 @media(min-width:521px){body{background:#08080d}.app,.mini{border-left:1px solid var(--line);border-right:1px solid var(--line)}.ft .inner{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 @media(max-width:420px){.hd .sub{display:none}.ftcover{margin:4px auto 8px;width:min(58vw,232px);height:min(58vw,232px)}.vinyl-label{font-size:44px}.social{gap:18px}.ly.cur{font-size:20px}}
 @media(max-height:740px){.ft .inner{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.eq{height:14px;margin:0 0 4px}.ftcover{width:min(46vw,186px);height:min(46vw,186px);margin:2px auto 6px}.vinyl-label{font-size:34px}.lyrics{max-height:64px;margin:0 0 6px}.ly{margin:2px 0;font-size:12px}.ly.cur{font-size:17px;margin:4px 0}.singer{margin-bottom:6px}.singer .tt{font-size:16px}.social{padding-bottom:6px}.nav{padding-top:2px}.nav .playbig{width:50px;height:50px}.nav .playbig svg{width:22px;height:22px}.bar2{margin-bottom:2px}}
+/* 横屏/车载：右侧列表独立滚动，不受左侧播放面板的高度限制 */
+@media (orientation:landscape){
+ .app{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0}
+ .dwlist{touch-action:pan-y;overscroll-behavior:contain}
+}
 @media (orientation:landscape) and (min-width:680px){
  :root{--pane:clamp(360px,46vw,620px)}
  body{background:#08080d}
@@ -450,6 +458,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
  <div class="ftmeta">
  <div class="singer"><span class="ttline"><span class="tt" id="songTitle">未知歌曲</span></span><span class="nm" id="singer">未知歌手</span></div>
  <div class="lyrics" id="lyricsBox"><div class="ly">♪ 正在查找歌词…</div></div>
+ </div>
+ </div>
+ <div class="ftbottom">
  <div class="social">
   <span class="s" id="dlsocial"><svg viewBox="0 0 24 24"><path d="M12 3v12l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V3zm-7 15h14v2H5z"/></svg><span>下载</span></span>
   <span class="sp"></span>
@@ -469,7 +480,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
   <span class="playbig" id="playbig"><svg id="pbi" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
   <span class="ni" id="navnext">下一首</span>
   <span class="ni" id="navmore"><span class="pmi">⇢</span><span class="pmn">顺序</span></span>
- </div>
  </div>
  </div>
 </div></div>
@@ -556,11 +566,16 @@ function parseLRC(src){const rows=[];String(src||'').split(/\r?\n/).forEach(line
  tags.forEach(m=>rows.push({t:parseInt(m[1],10)*60+parseFloat(m[2]),text}))});
  return rows.sort((a,b)=>a.t-b.t)}
 function showLyricPlaceholder(a,b){const box=$('#lyricsBox');box.innerHTML='';[a,b].forEach((t,k)=>{if(!t)return;const d=document.createElement('div');d.className='ly'+(k===1?' cur':'');d.textContent=t;box.appendChild(d)})}
-function renderLyrics(){const box=$('#lyricsBox');if(!box)return;box.innerHTML='';
- if(!lyricLines.length){showLyricPlaceholder('♪ 暂无歌词',(list[cur]&&list[cur].title)||'我的音乐');return}
- const start=(lyricMode==='synced'&&lyricIdx>=0)?Math.max(0,lyricIdx-2):0;
- const end=Math.min(lyricLines.length,start+5);
- for(let k=start;k<end;k++){const d=document.createElement('div');d.className='ly'+(k===lyricIdx?' cur':'');d.textContent=lyricLines[k].text||'♪';box.appendChild(d)}}
+function lyricSlots(){const box=$('#lyricsBox');const h=(box&&box.clientHeight)||0;const curH=box&&box.querySelector('.ly.cur')?box.querySelector('.ly.cur').offsetHeight:0;
+ const side=Math.max(20,Math.round((h-Math.max(curH,26))/2/20));return Math.max(0,Math.min(7,side))}
+function renderLyrics(silent){const box=$('#lyricsBox');if(!box)return;
+ if(!lyricLines.length){if(silent&&box.children.length)return;showLyricPlaceholder('♪ 暂无歌词',(list[cur]&&list[cur].title)||'我的音乐');return}
+ const n=lyricSlots();
+ const start=(lyricMode==='synced'&&lyricIdx>=0)?Math.max(0,lyricIdx-n):0;
+ const end=Math.min(lyricLines.length,start+n*2+1);
+ const html=[];for(let k=start;k<end;k++){html.push('<div class="ly'+(k===lyricIdx?' cur':'')+'">'+esc(lyricLines[k].text||'♪')+'</div>')}
+ box.innerHTML=html.join('')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function loadLyrics(i){const req=++lyricReq;lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 正在查找歌词…','');
  try{const r=await fetch('/api/lyrics/'+origIdx(i)+modeQS()),d=await r.json();if(req!==lyricReq)return;
   if(!d.ok)throw new Error(d.error||'no lyrics');
@@ -581,17 +596,19 @@ function bindSwipe(li,front){
   const open=li.classList.contains('swiped'),off=open?-DEL_W:0;
   swipeSt={li,front,x0:t.clientX,y0:t.clientY,startOff:off,off,dx:0,locked:false,active:false}},{passive:true});
  li.addEventListener('touchmove',e=>{const st=swipeSt;if(!st||st.li!==li||e.touches.length!==1)return;
-  const t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;
+  const t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;st.dy=dy;
   if(!st.locked){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;
    if(Math.abs(dx)>Math.abs(dy)&&(dx<0||st.startOff<0)){st.locked=true;st.active=true;front.style.transition='none';closeOpenRows(li)}
-   else{swipeSt=null;return}}
-  if(!st.active)return;
+   else{st.locked=true;st.dir='y';return}}   // 判定为上下滚动：本次手势不再拦截，避免列表滑不动
+  if(st.dir==='y'||!st.active)return;
   st.dx=dx;let off=st.startOff+dx;
   if(off<-DEL_W)off=-DEL_W+(off+DEL_W)*0.06;
   if(off>0)off=off*0.06;
   st.off=off;li.classList.add('swiping');front.style.transform='translateX('+off+'px)';
   if(e.cancelable)e.preventDefault()},{passive:false});
- const finish=()=>{const st=swipeSt;if(!st||st.li!==li)return;swipeSt=null;front.style.transition='';
+ const finish=()=>{const st=swipeSt;if(!st||st.li!==li)return;swipeSt=null;
+  if(st.dir==='y')return;   // 上下滚动结束：不动横向位移
+  front.style.transition='';
   const open=st.active&&st.off<-DEL_W/2;
   front.style.transform=open?'translateX(-'+DEL_W+'px)':'translateX(0)';
   li.classList.remove('swiping');li.classList.toggle('swiped',open);
@@ -748,6 +765,12 @@ async function init(){const want=readModeParam();
  startVersionWatch();
  // 带 ?mode= 直达时，直接展开播放页开始播，省一次点击
  if(want&&curMode===want&&list.length&&!ft.classList.contains('open'))openFT()}
+// 歌词区尺寸变化（横竖屏、窗口缩放）后按新的可用高度重新分配行数
+let _lyTimer=0;
+function scheduleLyricReflow(){clearTimeout(_lyTimer);_lyTimer=setTimeout(()=>{if(lyricLines.length)renderLyrics()},120)}
+if(window.ResizeObserver){const lb=$('#lyricsBox');if(lb)new ResizeObserver(()=>scheduleLyricReflow()).observe(lb)}
+window.addEventListener('orientationchange',()=>setTimeout(scheduleLyricReflow,260));
+window.addEventListener('resize',scheduleLyricReflow);
 window.addEventListener('hashchange',()=>{const k=readModeParam();if(k&&k!==curMode)switchMode(k)});
 // —— 服务端歌单更新监听 ——
 // SKILL 重新生成歌曲后服务端会热重载并改变版本号，这里轮询发现变化就刷新歌单，
