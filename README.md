@@ -71,6 +71,29 @@ MUSIC_DATA_DIR=/path/to/music ./run.sh
 数据目录挂到容器内 `/data`，并通过 `MUSIC_DIR=/data` 覆盖 JSON 里记录的宿主机绝对路径，
 所以歌单 JSON 在宿主机生成、容器里直接生效，改歌单只需 `./run.sh restart`。
 
+## 用 Safari 加到桌面（像 App 一样用）
+
+页面已经内置了主屏图标和全屏 meta，Safari 里点一下「添加到主屏幕」就是一个独立图标，打开无地址栏。
+
+**iPhone / iPad**
+
+1. 用 Safari（不是微信、Chrome）打开 `http://music.uzyiot.com:10893` 或局域网地址 `http://192.168.5.3:8902`；
+2. 点底部「分享」按钮（方框带向上箭头）；
+3. 往下找到「添加到主屏幕」，图标名默认「我的音乐」，可以改；
+4. 点右上角「添加」，桌面就多一个黑胶唱片图标，点开即全屏播放器。
+
+**Mac（Safari 17 及以上）**
+
+菜单栏「文件」→「添加到程序坞」，之后从程序坞直接打开，同样是独立窗口。
+
+图标来自数据目录的 `apple-touch-icon.png`（180×180 黑胶唱片）。想换图标：
+
+```bash
+python3 scripts/gen_icon.py "<数据目录>/apple-touch-icon.png"   # 参数是输出路径，默认 ./apple-touch-icon.png
+```
+
+换完在 Safari 里删掉旧图标重新添加一次即可（Safari 会缓存旧图标）。
+
 ## 生成歌单
 
 ```bash
