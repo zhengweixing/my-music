@@ -151,7 +151,7 @@ cd "$S/../docker"          # docker/Dockerfile + docker/run.sh
 
 **对外域名（启动时注入）**：域名不写在代码里，`docker/run.sh` 顶部有默认值，启动时以环境变量传给容器，改域名不用动代码：
 ```bash
-PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://music.uzyiot.com}"   # 对外地址
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://music.uzyiot.com:10893}"   # 对外地址
 SITE_NAME="${SITE_NAME:-我的音乐}"                                     # 站点名（页面标题）
 # 临时换：PUBLIC_BASE_URL=https://music.example.com ./run.sh restart
 ```
@@ -161,9 +161,9 @@ SITE_NAME="${SITE_NAME:-我的音乐}"                                     # 站
 python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --out <数据目录>/播放列表.m3u8
 # 单模式：--mode sleep；地址前缀来自 PUBLIC_BASE_URL，未配则用 http://<host>:<port>
 ```
-当前对外地址是 `https://music.uzyiot.com`（走 frp 隧道：域名 → 云端 nginx 80/443 → frps vhost 8092 → 本机 8902 容器；不再依赖路由器端口映射）。`/stream/<i>` 是服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
+当前对外地址是 `http://music.uzyiot.com:10893`（走 frp 隧道：域名:10893 → 云端 frps tcp 代理 → 本机 8902 容器；不依赖路由器端口映射，也不经 nginx）。`/stream/<i>` 是服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
 
-> 注意：外部访问统一用域名 `https://music.uzyiot.com`。不要在设备上加 `192.168.5.3 music.uzyiot.com` 这类 host——域名一旦被指到内网 IP，443 不在本机监听，反而打不开；内网要直连就走 `http://192.168.5.3:8902`。
+> 注意：外部访问统一用域名 `http://music.uzyiot.com:10893`。不要在设备上加 `192.168.5.3 music.uzyiot.com` 这类 host——域名一旦被指到内网 IP，隧道端口连不上，反而打不开；内网要直连就走 `http://192.168.5.3:8902`。
 
 **客户端（可选，Mac / Windows / Linux / Android）**：服务端仍是上面那个容器，客户端只是一层壳，把网页播放器装成独立 App（无地址栏、支持全屏、保留左滑删除记录）。桌面端用 pywebview，安卓端是全屏 WebView 壳。要出安装包时：
 ```bash

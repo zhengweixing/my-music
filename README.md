@@ -86,7 +86,7 @@ MUSIC_DATA_DIR=/path/to/music ./run.sh
 
 **iPhone / iPad**
 
-1. 用 Safari（不是微信、Chrome）打开 `https://music.uzyiot.com`（走 frp 隧道，4G 也能开）；
+1. 用 Safari（不是微信、Chrome）打开 `http://music.uzyiot.com:10893`（走 frp 隧道，4G 也能开）；
 2. 点底部「分享」按钮（方框带向上箭头）；
 3. 往下找到「添加到主屏幕」，图标名默认「我的音乐」，可以改；
 4. 点右上角「添加」，桌面就多一个黑胶唱片图标，点开即全屏播放器。
@@ -116,7 +116,7 @@ python3 -m venv .venv-client && source .venv-client/bin/activate
 pip install -r client/requirements.txt
 
 python client/build.py                                  # 编译当前平台
-python client/build.py --url https://music.uzyiot.com    # 换编进客户端的默认地址
+python client/build.py --url http://music.uzyiot.com:10893    # 换编进客户端的默认地址
 python client/build.py --target mac --arch universal2 --dmg   # Intel + Apple 芯片通用包
 python client/build.py --target android                 # 出 APK
 ```
@@ -139,7 +139,7 @@ mac 转 `.icns`、Windows 转 `.ico`、安卓按 5 个密度出 mipmap，不用�
 
 **首次打开**
 
-连得上就直接进播放器；连不上会显示一张错误页，点「改地址」填服务端地址（默认 `https://music.uzyiot.com`，局域网也可填 `http://192.168.5.3:8902`），
+连得上就直接进播放器；连不上会显示一张错误页，点「改地址」填服务端地址（默认 `http://music.uzyiot.com:10893`，局域网也可填 `http://192.168.5.3:8902`），
 探通后自动进播放器。地址保存在 `~/Library/Application Support/my-music/client.json`
 （Windows 是 `%APPDATA%\my-music`，Linux 是 `~/.config/my-music`）；想做绿色便携版，把 `client.json`
 放在可执行文件旁边，配置就写在它旁边。mac 菜单栏「视图」里有重新加载 / 服务器地址 / 在浏览器中打开。
@@ -180,7 +180,7 @@ PyInstaller 不能交叉编译，Windows / Linux 的包得在对应系统上编�
 域名在**容器启动时**注入，不用额外维护配置文件。`docker/run.sh` 顶部有默认值：
 
 ```bash
-PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://music.uzyiot.com}"
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://music.uzyiot.com:10893}"
 SITE_NAME="${SITE_NAME:-我的音乐}"
 ```
 

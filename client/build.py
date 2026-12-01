@@ -30,7 +30,7 @@ ANDROID = os.path.join(CLIENT, "android")
 TOOLCHAIN = os.path.expanduser("~/.my-music-android")
 MIPMAPS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 ADAPTIVE_FG = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-DEFAULT_URL = "https://music.uzyiot.com"
+DEFAULT_URL = "http://music.uzyiot.com:10893"
 BUNDLE_ID = "com.uzyiot.mymusic"
 
 

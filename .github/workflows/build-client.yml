@@ -6,7 +6,7 @@ on:
       url:
         description: 编进客户端的默认服务端地址
         required: false
-        default: https://music.uzyiot.com
+        default: http://music.uzyiot.com:10893
   push:
     tags: ["v*"]
 
@@ -50,7 +50,7 @@ jobs:
           python client/build.py
           --target ${{ matrix.target }}
           --arch ${{ matrix.arch }}
-          --url "${{ inputs.url || 'https://music.uzyiot.com' }}"
+          --url "${{ inputs.url || 'http://music.uzyiot.com:10893' }}"
           --zip
 
       - uses: actions/upload-artifact@v4
@@ -87,7 +87,7 @@ jobs:
         run: >
           python3 client/build.py
           --target android
-          --url "${{ inputs.url || 'https://music.uzyiot.com' }}"
+          --url "${{ inputs.url || 'http://music.uzyiot.com:10893' }}"
 
       - uses: actions/upload-artifact@v4
         with:
