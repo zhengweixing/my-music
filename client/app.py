@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -295,6 +296,9 @@ class Client:
 
         webbrowser.open(self.url)
 
+    def _on_closed(self):
+        self.closed_by_user = True
+
     def start(self):
         import webview
 
@@ -311,6 +315,11 @@ class Client:
                 ])]
             except Exception:
                 menu = []
+
+        try:
+            self.window.events.closed += self._on_closed
+        except Exception:
+            pass
 
         webview.start(
             private_mode=False,                      # 保留 localStorage（左滑删除记录）
@@ -370,6 +379,16 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _crash_log(text: str) -> None:
+    """把异常写一份到配置目录，方便排查双击无反应的问题。"""
+    try:
+        os.makedirs(config_dir(), exist_ok=True)
+        with open(os.path.join(config_dir(), "crash.log"), "a", encoding="utf-8") as f:
+            f.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}]\n{text}\n")
+    except Exception:
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
@@ -388,9 +407,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL  {url}\n      {info}")
         return 1
 
-    client = Client(url, debug=args.debug)
-    client.build()
-    client.start()
+    try:
+        client = Client(url, debug=args.debug)
+        client.build()
+        client.start()
+        # 走到这里说明窗口已经关闭：是用户关的，还是自己退了？记一笔
+        if not getattr(client, "closed_by_user", False):
+            _crash_log("webview.start() 自行返回（窗口非用户关闭），可能是渲染进程崩溃或事件循环异常。")
+    except Exception:
+        import traceback
+        _crash_log(traceback.format_exc())
+        raise
     return 0
 
 
