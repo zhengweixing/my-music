@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF08080A</color>
+    <color name="panel">#FF15161B</color>
+    <color name="fg">#FFF2F3F5</color>
+    <color name="dim">#FF8B8F98</color>
+    <color name="mint">#FF00E0A4</color>
+    <color name="violet">#FF7B6CFF</color>
+    <color name="danger">#FFFF8F8F</color>
+</resources>

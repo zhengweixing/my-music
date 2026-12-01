@@ -26,6 +26,10 @@ ASSETS = os.path.join(CLIENT, "assets")
 DIST = os.path.join(CLIENT, "dist")
 BUILD = os.path.join(CLIENT, "build")
 GEN_ICON = os.path.join(ROOT, "scripts", "gen_icon.py")
+ANDROID = os.path.join(CLIENT, "android")
+TOOLCHAIN = os.path.expanduser("~/.my-music-android")
+MIPMAPS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+ADAPTIVE_FG = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
 DEFAULT_URL = "http://music.uzyiot.com:10893"
 BUNDLE_ID = "com.uzyiot.mymusic"
 
@@ -90,9 +94,9 @@ def write_buildinfo(url: str, ver: str) -> str:
 
 # ---------------------------------------------------------------- 图标
 
-def _render_png(size: int, dst: str) -> None:
-    subprocess.run([sys.executable, GEN_ICON, dst, "--size", str(size)], check=True,
-                   capture_output=True)
+def _render_png(size: int, dst: str, bg: str = "gradient") -> None:
+    subprocess.run([sys.executable, GEN_ICON, dst, "--size", str(size), "--bg", bg],
+                   check=True, capture_output=True)
 
 
 def _round_corners(src: str, dst: str, radius_ratio: float = 0.225) -> None:
@@ -231,6 +235,74 @@ def build_mac(args, ver: str) -> list[str]:
     return out
 
 
+def android_env() -> tuple[str | None, str | None, str | None]:
+    """找 JDK / Android SDK / gradle：环境变量优先，其次 ~/.my-music-android 里自带的那套。"""
+    java = os.environ.get("JAVA_HOME") or os.path.join(TOOLCHAIN, "jdk", "Contents", "Home")
+    if not os.path.isfile(os.path.join(java, "bin", "java")):
+        java = None
+
+    sdk = (os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+           or os.path.join(TOOLCHAIN, "sdk"))
+    if not os.path.isdir(os.path.join(sdk, "platforms")):
+        sdk = None
+
+    gradle = os.environ.get("GRADLE_BIN") or shutil.which("gradle")
+    if not gradle:
+        for cand in (os.path.join(TOOLCHAIN, "gradle", "gradle-8.9", "bin", "gradle"),
+                     os.path.join(ANDROID, "gradlew")):
+            if os.path.exists(cand):
+                gradle = cand
+                break
+    return java, sdk, gradle
+
+
+def make_android_icons() -> None:
+    res = os.path.join(ANDROID, "app", "src", "main", "res")
+    for density, px in MIPMAPS.items():
+        folder = os.path.join(res, f"mipmap-{density}")
+        os.makedirs(folder, exist_ok=True)
+        # 老系统（API < 26）用整张方图
+        _render_png(px, os.path.join(folder, "ic_launcher.png"), "gradient")
+        # 自适应图标的前景层：透明底 + 缩到 72% 安全区
+        subprocess.run([sys.executable, GEN_ICON,
+                        os.path.join(folder, "ic_launcher_foreground.png"),
+                        "--size", str(ADAPTIVE_FG[density]),
+                        "--scale", "0.58", "--alpha", "--bg", "gradient"],
+                       check=True, capture_output=True)
+
+
+def build_android(args, ver: str) -> list[str]:
+    make_android_icons()
+    java, sdk, gradle = android_env()
+    if not (java and sdk and gradle):
+        print("安卓打包需要 JDK 17 + Android SDK + Gradle，当前没找到：")
+        print(f"  JAVA_HOME   {'ok' if java else '缺失'}")
+        print(f"  ANDROID_HOME{'ok' if sdk else '缺失'}")
+        print(f"  gradle      {gradle or '缺失'}")
+        print("\n  三个都装好后重跑，或者直接把仓库推上去用 .github/workflows/build-client.yml 出 APK。")
+        sys.exit(2)
+
+    env = dict(os.environ, JAVA_HOME=java, ANDROID_HOME=sdk, ANDROID_SDK_ROOT=sdk)
+    task = "assembleRelease" if args.android_release else "assembleDebug"
+    sh([gradle, task, f"-PmyMusicUrl={args.url}", "--no-daemon"], cwd=ANDROID, env=env)
+
+    kind = "release" if args.android_release else "debug"
+    src = os.path.join(ANDROID, "app", "build", "outputs", "apk", kind, f"app-{kind}.apk")
+    if not os.path.isfile(src):
+        sys.exit(f"没有生成 {src}")
+
+    dst = os.path.join(DIST, f"{args.name}-{ver}-android.apk")
+    shutil.copy2(src, dst)
+    out = [dst]
+    if args.zip:
+        z = os.path.join(DIST, f"{args.name}-{ver}-android.zip")
+        if os.path.exists(z):
+            os.remove(z)
+        zip_dir_or_file(dst, z)
+        out.append(z)
+    return out
+
+
 def build_win(args, ver: str) -> list[str]:
     icon = make_icon("win")
     sh(pyinstaller_args("win", "x86_64", args.name, args.onefile, icon))
@@ -266,7 +338,8 @@ def build_linux(args, ver: str) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="编译 my-music 桌面客户端")
-    ap.add_argument("--target", default="auto", choices=["auto", "mac", "win", "linux"])
+    ap.add_argument("--target", default="auto",
+                    choices=["auto", "mac", "win", "linux", "android"])
     ap.add_argument("--arch", default="auto",
                     help="mac 专用：arm64 / x86_64 / universal2，默认当前架构")
     ap.add_argument("--url", default=DEFAULT_URL, help="编进客户端的默认服务端地址")
@@ -276,6 +349,8 @@ def main() -> int:
     ap.add_argument("--dmg", dest="dmg", action="store_true", help="生成 dmg（mac，默认开）")
     ap.add_argument("--no-dmg", dest="dmg", action="store_false", help="不生成 dmg（mac）")
     ap.add_argument("--zip", action="store_true", help="额外打一个 zip")
+    ap.add_argument("--android-release", action="store_true",
+                    help="安卓出 release 包（复用 debug 签名，可直接装）")
     ap.add_argument("--skip-deps-check", action="store_true")
     ap.set_defaults(dmg=True)
     args = ap.parse_args()
@@ -283,18 +358,20 @@ def main() -> int:
     target = detect_target() if args.target == "auto" else args.target
     if args.arch == "auto":
         args.arch = detect_arch()
-    if target != "mac" and args.arch != detect_arch():
+    if target not in ("mac", "android") and args.arch != detect_arch():
         log(f"PyInstaller 不支持跨平台/跨架构编译，{target} 请在该平台上跑（或用 .github/workflows）")
 
-    if not args.skip_deps_check:
+    if not args.skip_deps_check and target != "android":
         ensure_deps()
 
     ver = version()
     log(f"目标 {target} / {args.arch} · 版本 {ver} · 默认地址 {args.url}")
     os.makedirs(DIST, exist_ok=True)
-    write_buildinfo(args.url, ver)
+    if target != "android":
+        write_buildinfo(args.url, ver)
 
-    builder = {"mac": build_mac, "win": build_win, "linux": build_linux}[target]
+    builder = {"mac": build_mac, "win": build_win, "linux": build_linux,
+               "android": build_android}[target]
     artifacts = builder(args, ver)
 
     print()

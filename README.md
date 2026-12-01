@@ -98,10 +98,11 @@ python3 scripts/gen_icon.py "<数据目录>/apple-touch-icon.png"   # 参数是�
 
 换完在 Safari 里删掉旧图标重新添加一次即可（Safari 会缓存旧图标）。
 
-## 桌面客户端（Mac / Windows / Linux）
+## 客户端（Mac / Windows / Linux / Android）
 
-服务端还是那个 Docker 容器，客户端只是一个原生窗口（pywebview + 系统自带 WebView），把播放器装进去：
-独立图标、没有地址栏、支持全屏，双击就是 App，播放和左滑删除的行为跟网页版一致。
+服务端还是那个 Docker 容器，客户端只是一层壳，把播放器装进去：独立图标、没有地址栏、支持全屏，
+点开就是 App，播放和左滑删除的行为跟网页版一致。桌面端用 pywebview（系统自带 WebView），
+安卓端是一个全屏 WebView 壳（Kotlin 都不需要，纯 Java + 原生 API）。
 
 **编译**
 
@@ -112,6 +113,7 @@ pip install -r client/requirements.txt
 python client/build.py                                  # 编译当前平台
 python client/build.py --url http://192.168.5.3:8902    # 换编进客户端的默认地址
 python client/build.py --target mac --arch universal2 --dmg   # Intel + Apple 芯片通用包
+python client/build.py --target android                 # 出 APK
 ```
 
 产物在 `client/dist/`：
@@ -121,10 +123,14 @@ python client/build.py --target mac --arch universal2 --dmg   # Intel + Apple �
 | macOS | `my-music.app` / `my-music-<ver>-<arch>.dmg` | 已做 ad-hoc 签名，本机双击即可 |
 | Windows | `my-music.exe` | 依赖系统 WebView2（Win11 自带） |
 | Linux | `my-music` | 需要 `libwebkit2gtk-4.1` / `gir1.2-webkit2-4.1` |
+| Android | `my-music-<ver>-android.apk` | 支持 Android 6+（API 23），直装即可 |
 
-常用参数：`--target auto|mac|win|linux`、`--arch`、`--url`、`--onefile`（单文件，启动慢一点）、
-`--no-dmg`、`--zip`、`--name`。图标由 `scripts/gen_icon.py` 现场生成，mac 自动转 `.icns`、Windows 转 `.ico`，
-不用准备素材。
+常用参数：`--target auto|mac|win|linux|android`、`--arch`、`--url`、`--onefile`（单文件，启动慢一点）、
+`--no-dmg`、`--zip`、`--name`、`--android-release`。图标由 `scripts/gen_icon.py` 现场生成：
+mac 转 `.icns`、Windows 转 `.ico`、安卓按 5 个密度出 mipmap，不用准备素材。
+
+安卓打包需要 JDK 17 + Android SDK + Gradle 8.9，脚本会依次找环境变量、`~/.my-music-android/`、
+`PATH` 里的 `gradle`；缺任何一个会直接告诉你缺哪个，或者干脆走下面的 Actions 出包。
 
 **首次打开**
 
@@ -133,11 +139,14 @@ python client/build.py --target mac --arch universal2 --dmg   # Intel + Apple �
 （Windows 是 `%APPDATA%\my-music`，Linux 是 `~/.config/my-music`）；想做绿色便携版，把 `client.json`
 放在可执行文件旁边，配置就写在它旁边。mac 菜单栏「视图」里有重新加载 / 服务器地址 / 在浏览器中打开。
 
-**三平台一起出包**
+安卓端首次打开同样有错误页和「改地址」；地址存在 App 私有配置里。另外长按桌面图标会有
+「服务器地址」快捷方式，随时能改（`res/xml/shortcuts.xml`）。
+
+**四个平台一起出包**
 
 PyInstaller 不能交叉编译，Windows / Linux 的包得在对应系统上编。仓库带了 GitHub Actions：
-`.github/workflows/build-client.yml`，手动触发（可填默认地址）或推 `v*` tag 时，三个平台各出一份产物，
-到 Actions 页面下载 artifact 即可。
+`.github/workflows/build-client.yml`，手动触发（可填默认地址）或推 `v*` tag 时，mac / win / linux / android
+各出一份产物，到 Actions 页面下载 artifact 即可。
 
 ## 域名配置
 

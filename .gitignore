@@ -35,3 +35,9 @@ client/assets/*.ico
 client/_buildinfo.py
 client/client.json
 .venv-client/
+
+# 安卓构建产物（图标是生成好的，随仓库走）
+client/android/.gradle/
+client/android/build/
+client/android/app/build/
+client/android/local.properties

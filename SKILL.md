@@ -161,14 +161,15 @@ python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --out <数据
 
 > 注意：外部访问不要在设备上加 `192.168.5.3 music.uzyiot.com` 这类 host——host 只改 IP 不改端口，域名被指到内网 IP 后 10893 是路由器的外网映射端口、本机并不监听，反而打不开。加 host 就用 `:8902`，不加就走公网 `:10893`。
 
-**桌面客户端（可选，Mac / Windows / Linux）**：服务端仍是上面那个容器，客户端只是 pywebview 原生窗口，把网页播放器装成独立 App（无地址栏、支持全屏、保留左滑删除记录）。要出安装包时：
+**客户端（可选，Mac / Windows / Linux / Android）**：服务端仍是上面那个容器，客户端只是一层壳，把网页播放器装成独立 App（无地址栏、支持全屏、保留左滑删除记录）。桌面端用 pywebview，安卓端是全屏 WebView 壳。要出安装包时：
 ```bash
-pip install -r client/requirements.txt        # pywebview + pyinstaller + pillow
+pip install -r client/requirements.txt        # pywebview + pyinstaller + pillow（安卓不需要）
 python3 client/build.py                       # 编译当前平台；--url 换编进去的默认地址
 python3 client/build.py --target mac --arch universal2 --dmg   # 通用 mac 包
-# 产物 client/dist/：mac .app/.dmg、Windows .exe、Linux 可执行文件
+python3 client/build.py --target android      # 出 APK（需 JDK17 + Android SDK + Gradle，缺了会提示）
+# 产物 client/dist/：mac .app/.dmg、Windows .exe、Linux 可执行文件、Android .apk
 ```
-默认地址编在客户端里，运行时也能改：连不上会出错误页，点「改地址」探通即进播放器；配置在 `~/Library/Application Support/my-music/client.json`（Win `%APPDATA%`、Linux `~/.config`），把 `client.json` 放到可执行文件旁边即变绿色便携版。`my-music --check` 只探服务不开窗，`--url` 临时指定地址。PyInstaller 不能交叉编译，三平台出包用 `.github/workflows/build-client.yml`（手动触发或推 `v*` tag）。
+默认地址编在客户端里，运行时也能改：连不上会出错误页，点「改地址」探通即进播放器；桌面端配置在 `~/Library/Application Support/my-music/client.json`（Win `%APPDATA%`、Linux `~/.config`），把 `client.json` 放到可执行文件旁边即变绿色便携版；安卓端存在 App 私有配置，长按桌面图标有「服务器地址」快捷方式。桌面端 `my-music --check` 只探服务不开窗，`--url` 临时指定地址。PyInstaller 不能交叉编译，四平台出包用 `.github/workflows/build-client.yml`（手动触发或推 `v*` tag）。
 
 ## 通用参数（audio / video / search / info 都支持）
 

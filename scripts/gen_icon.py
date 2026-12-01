@@ -21,17 +21,27 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
-def pixel(x, y):
+BG = "dark"          # dark：深色背景（网页/桌面图标）；gradient：薄荷→紫色渐变（小尺寸更醒目）
+SCALE = 1.0          # 唱片占画布比例，安卓自适应图标前景用 0.72
+ALPHA = False        # True 时背景透明（给安卓前景层用）
+
+
+def _pixel(x, y):
     dx, dy = x - CX, y - CY
-    d = math.hypot(dx, dy)
+    d = math.hypot(dx, dy) / SCALE
     ang = math.atan2(dy, dx)
 
-    # background: subtle radial glow on near-black
-    bg_t = min(1.0, d / 130.0)
-    bg = tuple(lerp(20, 8, bg_t) for _ in range(3))
+    if BG == "gradient":
+        # 对角渐变底色，缩到 48px 也认得出是黑胶
+        t = min(1.0, max(0.0, ((x + y) / (2.0 * W) - 0.08) / 0.84))
+        bg = tuple(lerp(C1[i], C2[i], t) for i in range(3))
+    else:
+        # background: subtle radial glow on near-black
+        bg_t = min(1.0, d / 130.0)
+        bg = tuple(lerp(20, 8, bg_t) for _ in range(3))
 
     if d >= R:
-        return tuple(clamp(c) for c in bg)
+        return None if ALPHA else tuple(clamp(c) for c in bg)
 
     # vinyl grooves: concentric rings with a soft conic sheen
     groove = 20 + 5 * math.sin(d * 1.05) + 2 * math.sin(d * 0.35)
@@ -41,16 +51,47 @@ def pixel(x, y):
     rgb = [v, v, v + 3]
 
     if d <= LABEL:
-        # center label gradient
-        t = min(1.0, max(0.0, ((dx + dy) / (2 * LABEL) + 0.5)))
-        rgb = [lerp(C1[i], C2[i], t) for i in range(3)]
-        # label ring shading
-        edge = 1.0 - 0.18 * (d / LABEL)
-        rgb = [c * edge for c in rgb]
+        if BG == "gradient":
+            # 渐变底色时用白标签，缩到 48px 也能一眼看出是唱片
+            t = min(1.0, max(0.0, ((dx + dy) / (2 * LABEL) + 0.5)))
+            rgb = [lerp(236, 252, t) for _ in range(3)]
+            edge = 1.0 - 0.14 * (d / LABEL)
+            rgb = [c * edge for c in rgb]
+        else:
+            # center label gradient
+            t = min(1.0, max(0.0, ((dx + dy) / (2 * LABEL) + 0.5)))
+            rgb = [lerp(C1[i], C2[i], t) for i in range(3)]
+            # label ring shading
+            edge = 1.0 - 0.18 * (d / LABEL)
+            rgb = [c * edge for c in rgb]
         if d <= HOLE:
             rgb = [12, 12, 18]
 
     return tuple(clamp(c) for c in rgb)
+
+
+def pixel(x, y):
+    rgb = _pixel(x, y)
+    if rgb is None:
+        return (0, 0, 0, 0)
+    if ALPHA:
+        return (rgb[0], rgb[1], rgb[2], 255)
+    return rgb
+
+
+def set_bg(mode):
+    global BG
+    BG = mode
+
+
+def set_alpha(on):
+    global ALPHA
+    ALPHA = on
+
+
+def set_scale(value):
+    global SCALE
+    SCALE = value
 
 
 def render(size=W, ss=2):
@@ -74,14 +115,21 @@ def render(size=W, ss=2):
                     g += p[1]
                     b += p[2]
             cnt = ss * ss
-            raw.extend((r // cnt, g // cnt, b // cnt))
+            if ALPHA:
+                a = 0
+                for dy in range(ss):
+                    for dx in range(ss):
+                        a += grid[y * ss + dy][x * ss + dx][3]
+                raw.extend((r // cnt, g // cnt, b // cnt, a // cnt))
+            else:
+                raw.extend((r // cnt, g // cnt, b // cnt))
 
     def chunk(tag, data):
         return (struct.pack(">I", len(data)) + tag + data
                 + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
 
     png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6 if ALPHA else 2, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
     png += chunk(b"IEND", b"")
     return png
@@ -100,6 +148,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="生成黑胶图标 PNG")
     ap.add_argument("out", nargs="?", default="apple-touch-icon.png")
     ap.add_argument("--size", type=int, default=W, help="边长像素，默认 180")
+    ap.add_argument("--bg", default="dark", choices=["dark", "gradient"],
+                    help="dark 深色底 / gradient 渐变底（小图标更醒目）")
+    ap.add_argument("--scale", type=float, default=1.0, help="唱片占画布比例，默认 1.0")
+    ap.add_argument("--alpha", action="store_true", help="背景透明（安卓前景层）")
     a = ap.parse_args()
+    set_bg(a.bg)
+    set_scale(a.scale)
+    set_alpha(a.alpha)
     main(a.out, a.size)
 

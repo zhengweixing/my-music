@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">我的音乐</string>
+    <string name="shortcut_server">服务器地址</string>
+
+    <string name="error_title">连不上音乐服务</string>
+    <string name="error_hint">服务端在 Docker 里跑着吗？局域网内换 http://&lt;电脑IP&gt;:8902 试试。</string>
+    <string name="retry">重试</string>
+    <string name="change_server">改地址</string>
+
+    <string name="settings_title">服务器地址</string>
+    <string name="settings_hint">例如 http://192.168.5.3:8902</string>
+    <string name="save">保存并连接</string>
+    <string name="cancel">取消</string>
+</resources>
