@@ -22,7 +22,7 @@ ROOT="$(cd "$DIR/.." && pwd)"
 IMAGE="${IMAGE:-my-music:latest}"
 NAME="${NAME:-my-music}"
 PORT="${PORT:-8902}"
-DATA_DIR="${MUSIC_DATA_DIR:-/Users/kenneth/MyProject/Workbuddy AI/Claw/music}"
+DATA_DIR="${MUSIC_DATA_DIR:-/Users/kenneth/MyProject/cloud/music}"
 
 # 对外域名：直接在这里改，或者启动时用环境变量覆盖
 #   PUBLIC_BASE_URL=https://music.example.com ./run.sh

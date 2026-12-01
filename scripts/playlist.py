@@ -655,6 +655,7 @@ async function switchMode(key){if(key===curMode){closeDW();return}
  tip('已切换到 '+((m&&m.name)||key)+(inPlayer?'':' · 列表已更新'))}
 async function loadPlaylist(autoPlay){try{const r=await fetch('/api/playlist'+modeQS()),d=await r.json();
  const rem=getRemoved();list=(d.songs||[]).map((it,k)=>Object.assign({},it,{_idx:k})).filter(it=>rem.indexOf(songKey(it))<0);
+ if(d.version)serverVer=d.version;
  cur=-1;render();$('#cnt').textContent=list.length;
  if(autoPlay&&list.length){openFT();play(0,true)}else if(list.length){paint(0)}else{resetPlayerUI()}}catch(e){tip('加载失败：'+e.message)}}
 $('#menuToggle').onclick=openDW;$('#ftMenuToggle').onclick=e=>{e.stopPropagation();$('#timerMenu').classList.remove('on');openDW()};$('#dwmask').onclick=closeDW;
@@ -720,9 +721,46 @@ document.querySelectorAll('#timerMenu [data-min]').forEach(el=>el.onclick=e=>{e.
 document.addEventListener('click',e=>{if(!e.target.closest('#timerBtn,#timerMenu'))$('#timerMenu').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();toggle()}if(e.code==='Escape'){closeFT();closeDW();$('#timerMenu').classList.remove('on')}});
 async function init(){try{const r=await fetch('/api/modes'),d=await r.json();modes=d.modes||[];curMode=d.default||'list';
+ if(d.version)serverVer=d.version;
  }catch(e){modes=[];curMode='list'}
  const m=modes.find(x=>x.key===curMode);$('#barTitle').textContent=(m&&m.name)||'播放模式';
- renderPM();await loadPlaylist(true);tip('共 '+list.length+' 首 · 点左上角 ☰ 切换模式')}
+ renderPM();await loadPlaylist(true);tip('共 '+list.length+' 首 · 点左上角 ☰ 切换模式');
+ startVersionWatch()}
+// —— 服务端歌单更新监听 ——
+// SKILL 重新生成歌曲后服务端会热重载并改变版本号，这里轮询发现变化就刷新歌单，
+// 不打断当前播放：按 songKey 找回正在播的那首（还在就保留进度，不在了就顺序接着放）
+let serverVer='',verWatch=null,verBusy=false;
+async function pollVersion(){if(verBusy||document.hidden)return;verBusy=true;
+ try{const r=await fetch('/api/version',{cache:'no-store'}),d=await r.json();
+  if(d.version&&serverVer&&d.version!==serverVer)await applyUpdate(d.version);
+  else if(d.version)serverVer=d.version
+ }catch(e){}finally{verBusy=false}}
+async function applyUpdate(ver){serverVer=ver;tip('歌单有更新，正在刷新…');
+ const wasPlaying=cur>=0&&!audio.paused,pos=audio.currentTime||0,key=cur>=0?songKey(list[cur]):'';
+ try{const r=await fetch('/api/modes',{cache:'no-store'}),dm=await r.json();
+  if(dm.version)serverVer=dm.version;
+  if(dm.modes&&dm.modes.length){modes=dm.modes;if($('#dw').classList.contains('on'))renderModes()}
+ }catch(e){}
+ let d;try{const r=await fetch('/api/playlist'+modeQS(),{cache:'no-store'});d=await r.json()}catch(e){tip('刷新失败：'+e.message);return}
+ if(d.version)serverVer=d.version;
+ const rem=getRemoved();
+ list=(d.songs||[]).map((it,k)=>Object.assign({},it,{_idx:k})).filter(it=>rem.indexOf(songKey(it))<0);
+ render();$('#cnt').textContent=list.length;
+ const ni=key?list.findIndex(it=>songKey(it)===key):-1;
+ if(ni>=0){cur=ni;paint(ni);
+  if(pos>0){try{audio.currentTime=pos}catch(e){}}
+  if(wasPlaying)audio.play().then(()=>setPlaying(true)).catch(()=>{})}
+ else if(cur>=0){
+  // 正在播的那首被删了：原位置接上新歌单里的下一首；没在播就把播放器复位
+  if(wasPlaying&&list.length){const n=Math.min(cur,list.length-1);cur=n;play(n)}
+  else if(!list.length){cur=-1;resetPlayerUI()}
+  else{cur=Math.min(cur,list.length-1);paint(cur)}
+ }else if(list.length)paint(0);else resetPlayerUI();
+ tip('歌单已更新 · 共 '+list.length+' 首')}
+function startVersionWatch(){if(verWatch)clearInterval(verWatch);
+ verWatch=setInterval(pollVersion,15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollVersion()});
+}
 init();
 </script></body></html>"""
 
@@ -762,19 +800,41 @@ def fetch_cover(entry):
 
 
 class PlayHandler(BaseHTTPRequestHandler):
-    playlist = None
-    playlists = {}      # mode key -> playlist dict
-    mode_meta = []      # [{key,name,icon,desc}, ...]
-    default_mode = "list"
-    site_config = {"site_name": "我的音乐", "public_base_url": ""}
+    # 所有运行时状态放共享 store，后台监听到歌单文件变化时原子替换，
+    # 实现「SKILL 重新生成 JSON -> 服务端热重载 -> 前端自动刷新」。
+    store = {
+        "playlist": None,
+        "playlists": {},        # mode key -> playlist dict
+        "mode_meta": [],        # [{key,name,icon,desc}, ...]
+        "default_mode": "list",
+        "site_config": {"site_name": "我的音乐", "public_base_url": ""},
+        "version": "0",         # 歌单文件指纹，变了说明歌曲有更新
+    }
+
+    @property
+    def playlists(self):
+        return self.store["playlists"]
+
+    @property
+    def mode_meta(self):
+        return self.store["mode_meta"]
+
+    @property
+    def default_mode(self):
+        return self.store["default_mode"]
+
+    @property
+    def site_config(self):
+        return self.store["site_config"]
 
     def _pl(self, mode):
         """Resolve a playlist for the given mode key (fallback to default/single)."""
-        if mode and mode in self.playlists:
-            return self.playlists[mode]
-        if self.default_mode in self.playlists:
-            return self.playlists[self.default_mode]
-        return self.playlist
+        pls = self.store["playlists"]
+        if mode and mode in pls:
+            return pls[mode]
+        if self.store["default_mode"] in pls:
+            return pls[self.store["default_mode"]]
+        return self.store["playlist"]
 
     def _json(self, obj, code=200):
         data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -902,12 +962,18 @@ class PlayHandler(BaseHTTPRequestHandler):
                     "icon": md.get("icon", "♫"), "desc": md.get("desc", ""),
                     "count": len(p["songs"]) if p else 0,
                 })
-            self._json({"default": self.default_mode, "modes": modes}); return
+            self._json({"default": self.default_mode, "modes": modes,
+                        "version": self.store.get("version", "0")}); return
         if path == "/api/config":
             self._json({"site_name": self.site_config.get("site_name", "我的音乐"),
-                        "public_base_url": self.site_config.get("public_base_url", "")}); return
+                        "public_base_url": self.site_config.get("public_base_url", ""),
+                        "version": self.store.get("version", "0")}); return
+        if path == "/api/version":
+            # 轻量轮询接口：歌单文件变了版本号就变，前端据此刷新
+            self._json({"version": self.store.get("version", "0")}); return
         if path == "/api/playlist":
-            self._json({"songs": pl["songs"], "mode": mode or self.default_mode}); return
+            self._json({"songs": pl["songs"], "mode": mode or self.default_mode,
+                        "version": self.store.get("version", "0")}); return
         m = re.fullmatch(r"/api/lyrics/(\d+)", path)
         if m:
             idx = int(m.group(1))
@@ -1009,35 +1075,105 @@ def _load_site_config(*dirs):
 def _load_all(args):
     """按 --modes 或单个歌单载入全部模式，供 serve / m3u8 复用。"""
     playlists, mode_meta, default_mode = {}, [], "list"
+    watch = []
     if getattr(args, "modes", None):
         cfg_path = os.path.abspath(args.modes)
+        watch.append(cfg_path)
         cfg = json.load(open(cfg_path, encoding="utf-8"))
         base = os.path.dirname(cfg_path)
         default_mode = cfg.get("default") or "list"
         for md in cfg["modes"]:
-            pl = _load_playlist(os.path.join(base, md["file"]))
+            pl_path = os.path.join(base, md["file"])
+            watch.append(os.path.abspath(pl_path))
+            pl = _load_playlist(pl_path)
             playlists[md["key"]] = pl
             mode_meta.append({k: md.get(k, "") for k in ("key", "name", "icon", "desc")})
         first = playlists.get(default_mode) or next(iter(playlists.values()))
     else:
         first = _load_playlist(args.playlist)
+        watch.append(os.path.abspath(args.playlist))
         playlists[default_mode] = first
         mode_meta = [{"key": default_mode, "name": "90经典", "icon": "♫", "desc": ""}]
         base = os.path.dirname(os.path.abspath(args.playlist))
     return {"playlists": playlists, "mode_meta": mode_meta, "default_mode": default_mode,
-            "first": first, "base_dir": base}
+            "first": first, "base_dir": base, "watch_files": watch}
+
+
+def _fingerprint(paths):
+    """根据歌单文件的 大小+修改时间 + 歌曲条数 算一个版本号，文件变了版本号就变。"""
+    import hashlib
+
+    h = hashlib.sha1()
+    for p in sorted(paths):
+        try:
+            st = os.stat(p)
+            h.update(f"{p}:{st.st_size}:{int(st.st_mtime)}".encode("utf-8"))
+        except OSError:
+            h.update(f"{p}:missing".encode("utf-8"))
+    return h.hexdigest()[:12]
+
+
+def _build_store(args):
+    """载入全部状态并打包成 PlayHandler.store 需要的字典（含版本号）。"""
+    st = _load_all(args)
+    site = _load_site_config(st["base_dir"], st["first"]["music_dir"])
+    watch = st["watch_files"]
+    songs = _song_file_paths(st["first"])
+    return {
+        "playlist": st["first"],
+        "playlists": st["playlists"],
+        "mode_meta": st["mode_meta"],
+        "default_mode": st["default_mode"],
+        "site_config": site,
+        # 版本号同时覆盖「模式配置/歌单文件」和「歌曲 JSON」，任何一处变都换版本
+        "version": _fingerprint(watch + songs),
+        "songs_version": _fingerprint(songs),
+        "watch_files": watch,
+    }
+
+
+def _song_file_paths(playlist):
+    """歌单里每首歌的 JSON 文件（加歌通常是在这些文件里追加条目）。"""
+    paths = []
+    for it in (playlist or {}).get("songs", []):
+        f = it.get("_file") or it.get("file")
+        if f:
+            paths.append(f)
+    return paths
+
+
+def _watch_and_reload(args, poll=3.0):
+    """后台线程：歌单/歌曲文件一变就重新载入，原子替换 PlayHandler.store。
+
+    SKILL 重新生成/更新歌曲后不用重启服务：这里会热重载，版本号随之改变，
+    前端轮询到新版本就刷新歌单，正在播的那首按 key 续上。
+    """
+    cur = PlayHandler.store
+    while True:
+        time.sleep(poll)
+        try:
+            # 模式配置 / 歌单文件 / 歌曲 JSON 的 大小+修改时间
+            ver = _fingerprint((cur.get("watch_files") or []) + _song_file_paths(cur.get("playlist")))
+            if ver == cur.get("version"):
+                continue
+            fresh = _build_store(args)          # 可能读到写一半的 JSON，失败就下一轮再试
+            PlayHandler.store = fresh           # 引用整体替换，读请求天然看到新旧之一，不会读到半成品
+            cur = fresh
+            n = sum(len(p["songs"]) for p in fresh["playlists"].values())
+            print(f"==> 歌单已更新，热重载 {len(fresh['playlists'])} 个模式 / {n} 首，版本 {fresh['version']}")
+        except Exception as ex:
+            # 典型是 SKILL 正在写文件、JSON 还没写完；不动旧状态，下一轮再拾取
+            print(f"（歌单热重载暂缓：{ex}）", file=sys.stderr)
 
 
 def cmd_serve(args):
-    st = _load_all(args)
+    PlayHandler.store = _build_store(args)
+    st = PlayHandler.store
     playlists, mode_meta = st["playlists"], st["mode_meta"]
-    default_mode, first = st["default_mode"], st["first"]
-    site = _load_site_config(st["base_dir"], first["music_dir"])
-    handler = type("BoundPlayHandler", (PlayHandler,), {
-        "playlist": first, "playlists": playlists,
-        "mode_meta": mode_meta, "default_mode": default_mode,
-        "site_config": site,
-    })
+    default_mode, first = st["default_mode"], st["playlist"]
+    site = st["site_config"]
+    threading.Thread(target=_watch_and_reload, args=(args,), daemon=True).start()
+    handler = PlayHandler
     srv = ThreadingHTTPServer((args.host, args.port), handler)
     shown = args.host if args.host != "0.0.0.0" else "本机IP"
     print(f"在线歌单播放器已启动: http://{shown}:{args.port}/")

@@ -143,7 +143,11 @@ cd "$S/../docker"          # docker/Dockerfile + docker/run.sh
 # 换目录：MUSIC_DATA_DIR=/path/to/music ./run.sh
 # 容器内 MUSIC_DIR=/data 覆盖 JSON 里的绝对路径； restart=unless-stopped
 ```
-改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），`./run.sh restart` 即生效，不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，启动带上 `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`（Mac 上的宿主机代理）；TUN 模式下直连即可，不用设。
+改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），服务会自动热重载，不用重启、不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，启动带上 `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`（Mac 上的宿主机代理）；TUN 模式下直连即可，不用设。
+
+**加了新歌要通知客户端（重要）**：服务端每 3 秒扫一次歌单/歌曲 JSON 的大小+修改时间，变了就热重载并更新版本号（`/api/version`），网页/桌面/安卓客户端每 15 秒轮询一次，发现版本变了自动刷新歌单，正在播的那首按 IP/标题对上后继续放。所以 SKILL 生成完歌曲后**不用手工通知**，但必须做完这两步，否则客户端看不到变化：
+1. 把新歌写进**服务端实际读取的那份 JSON**（数据目录下的 `playlist.json` 或 `modes.json` 指向的文件），只下载 mp3 不更新 JSON 等于没加；
+2. 打印一行给用户的回执，形如：`歌单已更新：新增《xxx》，客户端会自动刷新（约 15 秒内）`。若用户想立刻看到，让他下拉/切一次模式，或 `curl -s <地址>/api/version` 自查版本号是否已变。
 
 **对外域名（启动时注入）**：域名不写在代码里，`docker/run.sh` 顶部有默认值，启动时以环境变量传给容器，改域名不用动代码：
 ```bash

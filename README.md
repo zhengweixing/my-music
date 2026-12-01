@@ -219,6 +219,8 @@ python3 scripts/playlist.py build list.txt --out <数据目录>/playlist.json --
 
 歌单只解析元数据、按需懒下载：播放时才拉流，播完自动缓存下一首。
 
+**加歌不用重启**：服务端每 3 秒比对歌单/歌曲 JSON 的大小+修改时间，变了就热重载并换版本号；网页、桌面、安卓客户端每 15 秒查一次 `/api/version`，发现变化自动刷新歌单，正在播的那首按「来源链接 / 标题+歌手」对上后继续放（进度保留），对不上就顺序接下一首。所以 Agent 只要把新歌写进 JSON，十几秒内所有客户端就都看到了。
+
 ## 接口
 
 | 路径 | 说明 |
@@ -226,6 +228,7 @@ python3 scripts/playlist.py build list.txt --out <数据目录>/playlist.json --
 | `/` | 播放器页面 |
 | `/api/modes` | 模式列表 |
 | `/api/config` | 站点配置（`site_name` / `public_base_url`） |
+| `/api/version` | 歌单版本号（文件指纹，变说明有新歌，客户端据此刷新） |
 | `/api/playlist?mode=<key>` | 某模式歌单 |
 | `/api/lyrics/<i>?mode=<key>` | 歌词（LRCLIB，简体化） |
 | `/api/cover/<i>?mode=<key>` | 封面（YouTube 缩略图代理 + 缓存） |
