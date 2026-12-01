@@ -23,6 +23,8 @@ yt-dlp 是开源音视频下载器（youtube-dl 的活跃分支）：给它一�
 
 脚本：`scripts/ytdl.py`（下载/建库/静态服务）和 `scripts/playlist.py`（在线歌单播放器）。两者都只依赖 Python 3 标准库，实际下载调用系统里的 `yt-dlp` 和 `ffmpeg`。
 
+**安装**：`git clone git@github.com:zhengweixing/my-music.git <技能目录>/my-music`，再软链成技能名（如 `ln -s <技能目录>/my-music <技能目录>/yt-dlp`）；服务用 `docker/run.sh` 一键起（纯 docker，不需要 compose），详见下方「Docker 部署」。
+
 ## 需求分流（每次接到音乐请求先做这一步）
 
 先判断用户是「指定了具体歌曲」还是「让推荐」，两者的处理顺序完全不同——**判断错了会要么多做一轮确认、要么下一堆用户不想要的歌**。

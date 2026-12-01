@@ -27,6 +27,21 @@ references/              # 参数、cookies/代理、音乐库结构说明
 docs/screenshots/        # 界面截图（README 用）
 ```
 
+## 安装为技能
+
+```bash
+git clone git@github.com:zhengweixing/my-music.git ~/MyProject/skills/my-music
+ln -s ~/MyProject/skills/my-music ~/MyProject/skills/yt-dlp   # 技能名沿用 yt-dlp
+```
+
+放哪都行，只要 Agent 的技能目录能读到 `SKILL.md` 就会自动识别。
+
+## 给 Agent 的提示词
+
+把下面这段直接发给 Agent（路径、端口按自己环境改）：
+
+> 这是一个音乐技能仓库 `git@github.com:zhengweixing/my-music.git`。请克隆到我的技能目录并软链成 `yt-dlp` 技能，读 `SKILL.md` 后严格按里面的规则工作：我给具体歌名或歌手，就直接下载、建索引、加入歌单，不要反问确认；我只给风格、年代或情绪，就先搜候选、列歌单等我确认，再生成在线歌单边听边下。服务用 `docker/run.sh` 启动（纯 docker build + docker run，不要用 compose），数据目录用 `MUSIC_DATA_DIR` 指定，起好后把 `http://127.0.0.1:8902/` 发给我。
+
 ## 快速开始
 
 ```bash
