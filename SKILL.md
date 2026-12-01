@@ -132,13 +132,14 @@ python3 scripts/playlist.py serve --modes music/modes.json --port 8902 --host 0.
 
 **Docker 部署（推荐，服务与数据解耦）**：服务跑在容器里，镜像只含脚本+依赖，不含歌曲；skill 只负责生成/更新 JSON 歌单和下载音频到数据目录，容器挂同一目录即可看到变化。
 ```bash
-cd "$S/../docker"          # docker/Dockerfile + docker-compose.yml
-docker compose up -d --build
+cd "$S/../docker"          # docker/Dockerfile + docker/run.sh
+./run.sh                   # = docker build + docker run（不用 compose）
+# 子命令：build / restart / stop / logs / status
 # 数据目录默认 /Users/kenneth/MyProject/Workbuddy AI/Claw/music，挂载到容器 /data
-# 换目录：MUSIC_DATA_DIR=/path/to/music docker compose up -d
-# 容器内 MUSIC_DIR=/data 覆盖 JSON 里的绝对路径； restart: unless-stopped
+# 换目录：MUSIC_DATA_DIR=/path/to/music ./run.sh
+# 容器内 MUSIC_DIR=/data 覆盖 JSON 里的绝对路径； restart=unless-stopped
 ```
-改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），`docker compose restart` 即生效，不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，在 `docker-compose.yml` 的 `HTTP_PROXY`/`HTTPS_PROXY` 填宿主机代理（Mac 用 `http://host.docker.internal:<端口>`）；纯本地播放可留空。
+改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），`./run.sh restart` 即生效，不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，启动带上 `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`（Mac 上的宿主机代理）；TUN 模式下直连即可，不用设。
 
 **本机固定对外地址**：`music.uzyiot.com:10893`（路由器把 10893 映射到本机 8902）。生成对外用的 m3u8/歌单时，URL 用 `http://music.uzyiot.com:10893/music/<编码文件名>` 或 `.../stream/<i>`，不要用 localhost。`/stream/<i>` 已改成服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
 

@@ -1,6 +1,6 @@
 # 音乐播放器服务镜像
 # 数据（JSON 歌单 + 已下载音频）通过 volume 挂载到 /data，镜像本身不含歌曲。
-# 构建上下文 = 本 skill 根目录（见 docker-compose.yml 的 context: ..）
+# 构建上下文 = 本 skill 根目录（见 run.sh 里的 docker build 参数）
 FROM docker.m.daocloud.io/library/python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \

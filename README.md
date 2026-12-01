@@ -10,29 +10,38 @@ scripts/ytdl.py          # 下载 / 搜索 / 建库 / 静态服务（只依赖 P
 scripts/playlist.py      # 在线歌单服务 + 内置播放器（HTTP 服务，内嵌 HTML/JS）
 scripts/gen_icon.py      # 生成 iOS 主屏图标
 docker/Dockerfile        # 服务镜像：python-slim + ffmpeg + yt-dlp + deno + opencc
-docker/docker-compose.yml
+docker/run.sh            # 启动脚本（纯 docker build + docker run，不用 compose）
 references/              # 参数、cookies/代理、音乐库结构说明
 ```
 
 ## 快速开始
 
 ```bash
-# 1) 起服务（首次会构建镜像）
-cd docker && docker compose up -d --build
+# 1) 起服务（构建镜像 + 启动容器）
+cd docker && ./run.sh
 
 # 2) 打开
 open http://127.0.0.1:8902/
+```
+
+`run.sh` 的子命令：`up`（默认，构建并启动）、`build`、`restart`、`stop`、`logs`、`status`。
+它本质就是一条 `docker build` + 一条 `docker run`，没有 compose 依赖：
+
+```bash
+docker build -t yt-music-player:latest -f docker/Dockerfile .
+docker run -d --name yt-music --restart unless-stopped -p 8902:8902 \
+  -e MUSIC_DIR=/data -v "<数据目录>:/data" yt-music-player:latest
 ```
 
 服务读取数据目录里的 `modes.json` 和各模式的 `*-playlist.json`。数据目录默认是
 `/Users/kenneth/MyProject/Workbuddy AI/Claw/music`，可用环境变量覆盖：
 
 ```bash
-MUSIC_DATA_DIR=/path/to/music docker compose up -d
+MUSIC_DATA_DIR=/path/to/music ./run.sh
 ```
 
 数据目录挂到容器内 `/data`，并通过 `MUSIC_DIR=/data` 覆盖 JSON 里记录的宿主机绝对路径，
-所以歌单 JSON 在宿主机生成、容器里直接生效，改歌单只需 `docker compose restart`。
+所以歌单 JSON 在宿主机生成、容器里直接生效，改歌单只需 `./run.sh restart`。
 
 ## 生成歌单
 
@@ -62,6 +71,6 @@ python3 scripts/playlist.py build list.txt --out <数据目录>/playlist.json --
 ## 说明
 
 - 音频文件体积大，不进仓库（见 `.gitignore`），只版本化代码与歌单 JSON 结构。
-- 容器出网：TUN 模式下直连即可；若走代理，在 `docker-compose.yml` 里配
-  `HTTP_PROXY=http://host.docker.internal:<端口>`。
+- 容器出网：TUN 模式下直连即可；若走代理，启动时带上
+  `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`。
 - 详细用法见 `SKILL.md` 与 `references/`。
