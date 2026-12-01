@@ -664,22 +664,29 @@ function toggle(){if(cur<0){play(0);return}if(audio.paused)audio.play().then(()=
 $('#navprev').onclick=()=>{const i=pickPrev();if(i>=0)play(i)};$('#navnext').onclick=()=>{const i=pickNext();if(i>=0)play(i)};
 $('#mprev').onclick=e=>{e.stopPropagation();const i=pickPrev();if(i>=0)play(i)};$('#mnext').onclick=e=>{e.stopPropagation();const i=pickNext();if(i>=0)play(i)};
 $('#dlsocial').onclick=()=>{if(cur<0)return;if(list[cur]&&list[cur].local){tip('已是本地歌曲');return}downloadOne(cur)};$('#navmore').onclick=cyclePM;$('#navlist').onclick=closeFT;
-let py0=null,pdy=0,pullOK=false;
+// 播放页手势：上/下滑=上一首/下一首，右滑=打开听歌模式，左滑=回到播放列表
+let gx0=null,gy0=null,gLock=null,gReady=false;
 const landMQ=window.matchMedia('(orientation:landscape) and (min-width:680px)');
-ft.addEventListener('touchstart',e=>{if(landMQ.matches)return;if(e.touches.length!==1)return;
+const SWIPE_MIN=56;
+ft.addEventListener('touchstart',e=>{gx0=null;gy0=null;gLock=null;gReady=false;
+ if(landMQ.matches)return;if(e.touches.length!==1)return;
  if(ft.scrollTop>2)return;
  const t=e.target;
  if(t.closest('input,button,#timerMenu,#navmore,#navlist,#navprev,#navnext,#playbig,#dlsocial'))return;
- py0=e.touches[0].clientY;pdy=0;pullOK=!!(t.closest('#fthandle,.fttop,#ftcover,.lyrics,.singer,.social,.eq'));
- if(pullOK)ft.style.transition='none'},{passive:true});
-ft.addEventListener('touchmove',e=>{if(py0===null||!pullOK)return;
- const dy=e.touches[0].clientY-py0;
- if(dy>0){pdy=dy;ft.style.transform='translateY('+dy+'px)';if(e.cancelable)e.preventDefault()}},{passive:false});
-ft.addEventListener('touchend',()=>{if(py0===null)return;
- ft.style.transition='';
- if(pullOK&&pdy>110){ft.style.transform='';closeFT()}
- else{ft.style.transform='translateY(0)'}
- py0=null;pdy=0;pullOK=false},{passive:true});
+ const g=e.touches[0];gx0=g.clientX;gy0=g.clientY;gReady=true},{passive:true});
+ft.addEventListener('touchmove',e=>{if(!gReady||gx0===null||e.touches.length!==1)return;
+ const g=e.touches[0],dx=g.clientX-gx0,dy=g.clientY-gy0;
+ if(!gLock){if(Math.abs(dx)<14&&Math.abs(dy)<14)return;gLock=Math.abs(dx)>Math.abs(dy)?'h':'v'}
+ if(e.cancelable)e.preventDefault()},{passive:false});
+ft.addEventListener('touchend',e=>{if(!gReady||gx0===null){gx0=null;gy0=null;gLock=null;gReady=false;return}
+ const g=e.changedTouches&&e.changedTouches[0];
+ if(g&&gLock){
+  const dx=g.clientX-gx0,dy=g.clientY-gy0;
+  if(gLock==='h'){if(dx<=-SWIPE_MIN)closeFT();else if(dx>=SWIPE_MIN)openDW()}
+  else{if(dy<=-SWIPE_MIN){const i=pickNext();if(i>=0)play(i)}else if(dy>=SWIPE_MIN){const i=pickPrev();if(i>=0)play(i)}}
+ }
+ gx0=null;gy0=null;gLock=null;gReady=false},{passive:true});
+ft.addEventListener('touchcancel',()=>{gx0=null;gy0=null;gLock=null;gReady=false},{passive:true});
 $('#seek').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000};
 audio.ontimeupdate=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;$('#seek').value=Math.round(p*1000);$('#mbar').style.width=(p*100)+'%';$('#cur').textContent=fmt(audio.currentTime);updateLyrics()};
 audio.onseeked=updateLyrics;

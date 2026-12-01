@@ -117,7 +117,7 @@ python3 scripts/playlist.py build list.txt --out music/playlist.json --music-dir
 python3 scripts/playlist.py serve music/playlist.json --port 8902 --host 0.0.0.0
 # 打开 http://localhost:8902/ ：当前首在线播，播完自动下载下一首
 ```
-`list.txt` 每行一个「歌手 - 歌名」或 URL；`build` 只解析元数据（标题/时长/源 URL），不下载音频。播放页带歌词：服务端 `/api/lyrics/<i>` 用公开源 LRCLIB 按标题/歌手查同步歌词，返回前用 OpenCC 统一转成简体，前端按时间轴高亮当前行；没有同步歌词时显示文本歌词，查不到则显示“暂无歌词”。歌词查询走服务端代理，浏览器不直连第三方。打开页面直接进入全屏播放页并尝试播放第一首；浏览器拦截自动播放时点播放键即可。两个命令的详细机制见 `references/music-library.md`。
+`list.txt` 每行一个「歌手 - 歌名」或 URL；`build` 只解析元数据（标题/时长/源 URL），不下载音频。播放页带歌词：服务端 `/api/lyrics/<i>` 用公开源 LRCLIB 按标题/歌手查同步歌词，返回前用 OpenCC 统一转成简体，前端按时间轴高亮当前行；没有同步歌词时显示文本歌词，查不到则显示“暂无歌词”。歌词查询走服务端代理，浏览器不直连第三方。打开页面直接进入全屏播放页并尝试播放第一首；浏览器拦截自动播放时点播放键即可。两个命令的详细机制见 `references/music-library.md`。竖屏下播放页整页可滑：上/下滑切下一首/上一首，右滑开听歌模式抽屉，左滑回播放列表；手指落在按钮、进度条、定时菜单上时不触发（横屏两栏布局下禁用，面板本来就常开）。
 
 **多模式歌单（每个模式=一个独立歌单，播放页左上角 ☰ 切换）**
 ```bash
