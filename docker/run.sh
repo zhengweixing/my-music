@@ -26,7 +26,7 @@ DATA_DIR="${MUSIC_DATA_DIR:-/Users/kenneth/MyProject/cloud/music}"
 
 # 对外域名：直接在这里改，或者启动时用环境变量覆盖
 #   PUBLIC_BASE_URL=https://music.example.com ./run.sh
-PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://music.uzyiot.com:10893}"
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://music.uzyiot.com}"
 SITE_NAME="${SITE_NAME:-我的音乐}"
 
 build() {

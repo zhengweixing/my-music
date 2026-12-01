@@ -3,7 +3,7 @@ plugins {
 }
 
 // 默认服务端地址：编译时用 -PmyMusicUrl=http://... 覆盖，否则用这里的值
-val defaultUrl = (findProperty("myMusicUrl") as String?) ?: "http://music.uzyiot.com:10893"
+val defaultUrl = (findProperty("myMusicUrl") as String?) ?: "https://music.uzyiot.com"
 
 android {
     namespace = "com.uzyiot.mymusic"

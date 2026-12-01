@@ -30,7 +30,7 @@ ANDROID = os.path.join(CLIENT, "android")
 TOOLCHAIN = os.path.expanduser("~/.my-music-android")
 MIPMAPS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 ADAPTIVE_FG = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-DEFAULT_URL = "http://music.uzyiot.com:10893"
+DEFAULT_URL = "https://music.uzyiot.com"
 BUNDLE_ID = "com.uzyiot.mymusic"
 
 
@@ -203,7 +203,8 @@ def patch_plist(app: str, display_name: str) -> None:
 
 def build_mac(args, ver: str) -> list[str]:
     icon = make_icon("mac")
-    sh(pyinstaller_args("mac", args.arch, args.name, args.onefile, icon))
+    # PyInstaller 会把相对图标路径按 specpath 解析；这里转绝对路径，避免找不到 icon.icns
+    sh(pyinstaller_args("mac", args.arch, args.name, args.onefile, os.path.abspath(icon)))
     app = os.path.join(DIST, f"{args.name}.app")
     if not os.path.isdir(app):
         sys.exit(f"没有生成 {app}")

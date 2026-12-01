@@ -21,7 +21,7 @@ import urllib.request
 
 APP_NAME = "my-music"
 APP_TITLE = "我的音乐"
-FALLBACK_URL = "http://music.uzyiot.com:10893"
+FALLBACK_URL = "https://music.uzyiot.com"
 PROBE_TIMEOUT = 5.0
 
 
@@ -193,7 +193,7 @@ SETTINGS_HTML = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"
 <title>服务器地址</title><style>{theme}</style></head><body><div class="card">
 <h1>服务器地址</h1>
 <p class="hint">填服务端地址，例如 http://192.168.5.3:8902</p>
-<input id="u" value="{url}" placeholder="http://music.uzyiot.com:10893" spellcheck="false">
+<input id="u" value="{url}" placeholder="https://music.uzyiot.com" spellcheck="false">
 <div class="ok" id="msg"></div>
 <div class="row"><button class="primary" onclick="save()">保存并连接</button>
 <button onclick="pywebview.api.close()">取消</button></div>

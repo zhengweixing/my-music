@@ -508,6 +508,12 @@ function firstGesture(){if(unlocked)return;unlocked=true;if(cur>=0&&audio.paused
 let list=[],cur=-1,downloading=false,toastTimer=null;
 let lyricLines=[],lyricIdx=-1,lyricMode='',lyricReq=0;
 let modes=[],curMode='list';
+// 模式跟着地址栏走：?mode=douyin 可直达，#m=douyin 是运行时换模式（不刷新页面），
+// 这样 AI 生成完歌单只要打开 /?mode=<key> 就能直接进到那个歌单
+function readModeParam(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
+ const k=q.get('mode')||h.get('m')||'';return k}
+function syncModeURL(key,keep){const q=new URLSearchParams(location.search);if(key)q.set('mode',key);
+ const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}
 const PMODES=[{k:'order',n:'顺序',i:'⇢'},{k:'shuffle',n:'随机',i:'⤨'},{k:'loop',n:'循环',i:'↻'}];
 let playMode='order';
 function pmeta(){return PMODES.find(p=>p.k===playMode)||PMODES[0]}
@@ -649,7 +655,7 @@ function marqueeDd(){const el=document.querySelector('#dwlist .dwitem.on .dd');i
  if(over>2){el.style.setProperty('--dd-dur',Math.max(2,over/16).toFixed(1)+'s');
   el.style.setProperty('--dd-shift',(-over)+'px');el.classList.add('marquee')}}
 async function switchMode(key){if(key===curMode){closeDW();return}
- const inPlayer=ft.classList.contains('open');curMode=key;closeDW();
+ const inPlayer=ft.classList.contains('open');curMode=key;syncModeURL(key);closeDW();
  const m=modes.find(x=>x.key===key);$('#barTitle').textContent=(m&&m.name)||'播放模式';
  audio.pause();setPlaying(false);await loadPlaylist(inPlayer);
  tip('已切换到 '+((m&&m.name)||key)+(inPlayer?'':' · 列表已更新'))}
@@ -720,12 +726,20 @@ document.querySelectorAll('#timerMenu [data-min]').forEach(el=>el.onclick=e=>{e.
  const min=+el.dataset.min;$('#timerMenu').classList.remove('on');if(!min)stopTimer();else startTimer(min)});
 document.addEventListener('click',e=>{if(!e.target.closest('#timerBtn,#timerMenu'))$('#timerMenu').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();toggle()}if(e.code==='Escape'){closeFT();closeDW();$('#timerMenu').classList.remove('on')}});
-async function init(){try{const r=await fetch('/api/modes'),d=await r.json();modes=d.modes||[];curMode=d.default||'list';
- if(d.version)serverVer=d.version;
+async function init(){const want=readModeParam();
+ try{const r=await fetch('/api/modes'),d=await r.json();modes=d.modes||[];
+  // 地址里指定了存在的模式就用它，否则回到默认
+  curMode=(want&&modes.some(x=>x.key===want))?want:(d.default||'list');
+  if(d.version)serverVer=d.version;
  }catch(e){modes=[];curMode='list'}
+ if(want&&curMode!==want)tip('没有「'+want+'」这个歌单，已回到默认');
+ syncModeURL(curMode);
  const m=modes.find(x=>x.key===curMode);$('#barTitle').textContent=(m&&m.name)||'播放模式';
  renderPM();await loadPlaylist(true);tip('共 '+list.length+' 首 · 点左上角 ☰ 切换模式');
- startVersionWatch()}
+ startVersionWatch();
+ // 带 ?mode= 直达时，直接展开播放页开始播，省一次点击
+ if(want&&curMode===want&&list.length&&!ft.classList.contains('open'))openFT()}
+window.addEventListener('hashchange',()=>{const k=readModeParam();if(k&&k!==curMode)switchMode(k)});
 // —— 服务端歌单更新监听 ——
 // SKILL 重新生成歌曲后服务端会热重载并改变版本号，这里轮询发现变化就刷新歌单，
 // 不打断当前播放：按 songKey 找回正在播的那首（还在就保留进度，不在了就顺序接着放）
