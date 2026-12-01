@@ -2,6 +2,18 @@
 
 基于 yt-dlp 的在线音乐库技能 + Docker 播放服务：skill 负责把歌找出来、下成音频、生成 JSON 歌单，容器负责把歌单渲染成一个能听的网页播放器。
 
+## 截图
+
+| 歌曲列表 | 播放页（黑胶封面 + 滚动歌词） | 听歌模式 |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-list.png" width="230"> | <img src="docs/screenshots/02-player.png" width="230"> | <img src="docs/screenshots/03-modes.png" width="230"> |
+| 封面、歌手、时长、下载状态；顶栏显示当前模式 | 封面随播放旋转，歌词自动高亮滚动，底部是下载标识/定时/进度/切歌 | 抽屉式模式切换，每个模式是一张独立歌单 |
+
+| 左滑删除 | 桌面宽屏 |
+|:---:|:---:|
+| <img src="docs/screenshots/05-swipe-delete.png" width="230"> | <img src="docs/screenshots/04-desktop.png" width="470"> |
+| 按住歌曲向左滑露出删除按钮，删除只从列表移除、不动音频文件 | 宽屏下内容居中成单列，不拉伸变形 |
+
 ## 组成
 
 ```
@@ -12,6 +24,7 @@ scripts/gen_icon.py      # 生成 iOS 主屏图标
 docker/Dockerfile        # 服务镜像：python-slim + ffmpeg + yt-dlp + deno + opencc
 docker/run.sh            # 启动脚本（纯 docker build + docker run，不用 compose）
 references/              # 参数、cookies/代理、音乐库结构说明
+docs/screenshots/        # 界面截图（README 用）
 ```
 
 ## 快速开始
