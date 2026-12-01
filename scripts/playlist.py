@@ -276,7 +276,8 @@ ol{list-style:none;padding:0;margin:0}
 li{position:relative;overflow:hidden;border-radius:12px;background:#0d0d15;transition:background .18s}
 .song-front{display:flex;align-items:center;gap:12px;padding:10px 8px;position:relative;z-index:1;background:#0d0d15;cursor:pointer;transition:background .18s,transform .22s cubic-bezier(.22,.61,.36,1);will-change:transform}
 li:hover .song-front{background:#171722}li.cur .song-front{background:#1b1b28}
-.song-del{position:absolute;right:0;top:0;bottom:0;width:82px;border:0;background:linear-gradient(135deg,#ff4d6d,#ff7a59);color:#fff;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;z-index:0}
+.song-del{position:absolute;right:0;top:0;bottom:0;width:82px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(135deg,#ff4d6d,#ff7a59);color:#fff;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;z-index:0;opacity:0;transition:opacity .16s}
+li.swiping .song-del,li.swiped .song-del{opacity:1}
 .song-del:active{filter:brightness(.9)}
 li .idx{width:22px;text-align:center;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
 li.cur .idx{color:var(--brand);font-weight:700}
@@ -309,6 +310,8 @@ li .tag.dl{background:transparent;border:1px solid rgba(0,224,164,.45);color:var
 .ft.open{transform:translateY(0)}
 .ftbg{position:absolute;inset:0;z-index:0;transition:background .7s}
 .ft .inner{position:relative;z-index:1;max-width:520px;width:100%;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100%;min-height:100dvh}
+.ftbody{display:flex;flex-direction:column;flex:1;min-height:0}
+.ftmeta{display:flex;flex-direction:column;flex:1;min-height:0}
 .fttop{position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;min-height:44px}
 .ftmenu{position:absolute;left:0;font-size:22px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:4px 6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .fthandle{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.38)}
@@ -388,6 +391,38 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
 @media(min-width:521px){body{background:#08080d}.app,.mini{border-left:1px solid var(--line);border-right:1px solid var(--line)}.ft .inner{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 @media(max-width:420px){.hd .sub{display:none}.ftcover{margin:10px auto 12px;width:min(66vw,250px);height:min(66vw,250px)}.vinyl-label{font-size:44px}.social{gap:18px}.ly.cur{font-size:20px}}
 @media(max-height:740px){.ft .inner{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}.eq{height:16px;margin:0 0 6px}.ftcover{width:min(54vw,220px);height:min(54vw,220px);margin:6px auto 8px}.vinyl-label{font-size:38px}.lyrics{min-height:64px;margin:0 0 8px}.ly{margin:3px 0;font-size:12px}.ly.cur{font-size:18px;margin:6px 0}.singer{margin-bottom:8px}.social{padding-bottom:8px}.nav{padding-top:4px}.nav .playbig{width:54px;height:54px}.nav .playbig svg{width:24px;height:24px}}
+@media (orientation:landscape) and (min-width:680px){
+ :root{--pane:clamp(360px,46vw,620px)}
+ body{background:#08080d}
+ .ft{inset:0 auto 0 0;width:var(--pane);transform:none!important;border-right:1px solid var(--line)}
+ .ft .inner{max-width:none;padding:calc(12px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom))}
+ .fthandle{display:none}
+ .fttop{min-height:32px}
+ .ftcover{width:min(38vh,78%);height:min(38vh,78%);margin:2px auto 10px}
+ .vinyl-label{font-size:36px}
+ .singer{margin-bottom:8px}.singer .tt{font-size:16px}
+ .lyrics{min-height:0;max-height:24vh;overflow:hidden;margin-bottom:8px}
+ .ly{margin:3px 0;font-size:12px}.ly.cur{font-size:17px;margin:5px 0}
+ .social{padding-bottom:8px}
+ .eq{height:18px;margin-bottom:4px}
+ .bar2{margin-bottom:4px}
+ .nav{padding-top:4px}
+ .nav .playbig{width:56px;height:56px}.nav .playbig svg{width:25px;height:25px}
+ .app{margin-left:var(--pane);max-width:none;padding:calc(74px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
+ .app .lh{max-width:760px;margin:0 auto 8px}
+ .app ol{max-width:760px;margin:0 auto}
+ #topbar{left:var(--pane)}
+ body.ft-open #topbar{display:flex}
+ body.ft-open #topbar.dw-on{display:none}
+ .mini{display:none}
+ .dw{width:min(44vw,360px)}
+}
+@media (orientation:landscape) and (min-width:680px) and (max-height:480px){
+ .lyrics{display:none}
+ .eq{display:none}
+ .ftcover{width:min(42vh,64%);height:min(42vh,64%);margin:0 auto 6px}
+ .ft .inner{padding-top:calc(8px + env(safe-area-inset-top))}
+}
 </style></head><body>
 <div class="bg" id="bg"></div>
 <div id="topbar"><button id="menuToggle" title="播放模式">☰</button><span id="barTitle">90经典</span></div>
@@ -405,7 +440,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
   <div class="fthandle" id="fthandle"></div>
   <button class="ftmenu" id="ftMenuToggle" title="播放模式">☰</button>
  </div>
+ <div class="ftbody">
  <div class="ftcover" id="ftcover"><div class="vinyl" id="vinyl"><div class="vinyl-label" id="vinylLabel">♪</div></div><div class="tonearm" id="tonearm"></div></div>
+ <div class="ftmeta">
  <div class="singer"><span class="ttline"><span class="tt" id="songTitle">未知歌曲</span></span><span class="nm" id="singer">未知歌手</span></div>
  <div class="lyrics" id="lyricsBox"><div class="ly">♪ 正在查找歌词…</div></div>
  <div class="social">
@@ -427,6 +464,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
   <span class="playbig" id="playbig"><svg id="pbi" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
   <span class="ni" id="navnext">下一首</span>
   <span class="ni" id="navmore"><span class="pmi">⇢</span><span class="pmn">顺序</span></span>
+ </div>
+ </div>
  </div>
 </div></div>
 <div class="dwmask" id="dwmask"></div>
@@ -539,12 +578,12 @@ function bindSwipe(li,front){
   st.dx=dx;let off=st.startOff+dx;
   if(off<-DEL_W)off=-DEL_W+(off+DEL_W)*0.06;
   if(off>0)off=off*0.06;
-  st.off=off;front.style.transform='translateX('+off+'px)';
+  st.off=off;li.classList.add('swiping');front.style.transform='translateX('+off+'px)';
   if(e.cancelable)e.preventDefault()},{passive:false});
  const finish=()=>{const st=swipeSt;if(!st||st.li!==li)return;swipeSt=null;front.style.transition='';
   const open=st.active&&st.off<-DEL_W/2;
   front.style.transform=open?'translateX(-'+DEL_W+'px)':'translateX(0)';
-  li.classList.toggle('swiped',open);
+  li.classList.remove('swiping');li.classList.toggle('swiped',open);
   if(open)closeOpenRows(li);
   if(st.active){li._suppressClick=true;setTimeout(()=>{li._suppressClick=false},320)}};
  li.addEventListener('touchend',finish,{passive:true});
@@ -626,7 +665,8 @@ $('#navprev').onclick=()=>{const i=pickPrev();if(i>=0)play(i)};$('#navnext').onc
 $('#mprev').onclick=e=>{e.stopPropagation();const i=pickPrev();if(i>=0)play(i)};$('#mnext').onclick=e=>{e.stopPropagation();const i=pickNext();if(i>=0)play(i)};
 $('#dlsocial').onclick=()=>{if(cur<0)return;if(list[cur]&&list[cur].local){tip('已是本地歌曲');return}downloadOne(cur)};$('#navmore').onclick=cyclePM;$('#navlist').onclick=closeFT;
 let py0=null,pdy=0,pullOK=false;
-ft.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;
+const landMQ=window.matchMedia('(orientation:landscape) and (min-width:680px)');
+ft.addEventListener('touchstart',e=>{if(landMQ.matches)return;if(e.touches.length!==1)return;
  if(ft.scrollTop>2)return;
  const t=e.target;
  if(t.closest('input,button,#timerMenu,#navmore,#navlist,#navprev,#navnext,#playbig,#dlsocial'))return;

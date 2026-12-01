@@ -170,6 +170,7 @@ python3 client/build.py --target android      # 出 APK（需 JDK17 + Android SD
 # 产物 client/dist/：mac .app/.dmg、Windows .exe、Linux 可执行文件、Android .apk
 ```
 默认地址编在客户端里，运行时也能改：连不上会出错误页，点「改地址」探通即进播放器；桌面端配置在 `~/Library/Application Support/my-music/client.json`（Win `%APPDATA%`、Linux `~/.config`），把 `client.json` 放到可执行文件旁边即变绿色便携版；安卓端存在 App 私有配置，长按桌面图标有「服务器地址」快捷方式。桌面端 `my-music --check` 只探服务不开窗，`--url` 临时指定地址。PyInstaller 不能交叉编译，四平台出包用 `.github/workflows/build-client.yml`（手动触发或推 `v*` tag）。
+页面本身支持横屏：宽度 ≥680px 且横屏时自动两栏（左播放页、右歌单），车机和手机横放都能直接用，不用改配置。
 
 ## 通用参数（audio / video / search / info 都支持）
 
