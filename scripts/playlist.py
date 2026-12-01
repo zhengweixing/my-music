@@ -719,6 +719,7 @@ class PlayHandler(BaseHTTPRequestHandler):
     playlists = {}      # mode key -> playlist dict
     mode_meta = []      # [{key,name,icon,desc}, ...]
     default_mode = "list"
+    site_config = {"site_name": "我的音乐", "public_base_url": ""}
 
     def _pl(self, mode):
         """Resolve a playlist for the given mode key (fallback to default/single)."""
@@ -850,6 +851,9 @@ class PlayHandler(BaseHTTPRequestHandler):
                     "count": len(p["songs"]) if p else 0,
                 })
             self._json({"default": self.default_mode, "modes": modes}); return
+        if path == "/api/config":
+            self._json({"site_name": self.site_config.get("site_name", "我的音乐"),
+                        "public_base_url": self.site_config.get("public_base_url", "")}); return
         if path == "/api/playlist":
             self._json({"songs": pl["songs"], "mode": mode or self.default_mode}); return
         m = re.fullmatch(r"/api/lyrics/(\d+)", path)
@@ -919,10 +923,37 @@ def _load_playlist(path):
     return pl
 
 
-def cmd_serve(args):
-    playlists = {}
-    mode_meta = []
-    default_mode = "list"
+# 站点配置：数据目录下的 config.json，可用环境变量覆盖
+DEFAULT_SITE = {"site_name": "我的音乐", "public_base_url": ""}
+
+
+def _load_site_config(*dirs):
+    """读 config.json（site_name / public_base_url），PUBLIC_BASE_URL 环境变量优先级最高。"""
+    cfg = dict(DEFAULT_SITE)
+    for d in dirs:
+        if not d:
+            continue
+        path = os.path.join(os.path.abspath(d), "config.json")
+        if not os.path.isfile(path):
+            continue
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except Exception as ex:
+            print(f"config.json 读取失败：{ex}", file=sys.stderr)
+            break
+        for k in ("site_name", "public_base_url"):
+            if data.get(k):
+                cfg[k] = str(data[k]).strip().rstrip("/")
+        break
+    env = os.environ.get("PUBLIC_BASE_URL")
+    if env:
+        cfg["public_base_url"] = env.strip().rstrip("/")
+    return cfg
+
+
+def _load_all(args):
+    """按 --modes 或单个歌单载入全部模式，供 serve / m3u8 复用。"""
+    playlists, mode_meta, default_mode = {}, [], "list"
     if getattr(args, "modes", None):
         cfg_path = os.path.abspath(args.modes)
         cfg = json.load(open(cfg_path, encoding="utf-8"))
@@ -937,18 +968,61 @@ def cmd_serve(args):
         first = _load_playlist(args.playlist)
         playlists[default_mode] = first
         mode_meta = [{"key": default_mode, "name": "90经典", "icon": "♫", "desc": ""}]
+        base = os.path.dirname(os.path.abspath(args.playlist))
+    return {"playlists": playlists, "mode_meta": mode_meta, "default_mode": default_mode,
+            "first": first, "base_dir": base}
+
+
+def cmd_serve(args):
+    st = _load_all(args)
+    playlists, mode_meta = st["playlists"], st["mode_meta"]
+    default_mode, first = st["default_mode"], st["first"]
+    site = _load_site_config(st["base_dir"], first["music_dir"])
     handler = type("BoundPlayHandler", (PlayHandler,), {
         "playlist": first, "playlists": playlists,
         "mode_meta": mode_meta, "default_mode": default_mode,
+        "site_config": site,
     })
     srv = ThreadingHTTPServer((args.host, args.port), handler)
     shown = args.host if args.host != "0.0.0.0" else "本机IP"
     print(f"在线歌单播放器已启动: http://{shown}:{args.port}/")
+    if site.get("public_base_url"):
+        print(f"对外地址（config.json）: {site['public_base_url']}")
     print(f"{len(mode_meta)} 个模式 · 默认「{default_mode}」{len(first['songs'])} 首 · 在线流播放，播完自动下载下一首")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\n已停止。")
+
+
+def cmd_m3u8(args):
+    """导出 m3u8：绝对地址优先用 config.json / PUBLIC_BASE_URL 里的域名。"""
+    st = _load_all(args)
+    site = _load_site_config(st["base_dir"], st["first"]["music_dir"])
+    base = (site.get("public_base_url") or f"http://{args.host}:{args.port}").rstrip("/")
+    keys = [args.mode] if args.mode else [st["default_mode"]]
+    lines = ["#EXTM3U"]
+    count = 0
+    for key in keys:
+        pl = st["playlists"].get(key)
+        if not pl:
+            print(f"未知模式：{key}", file=sys.stderr)
+            continue
+        for i, it in enumerate(pl["songs"]):
+            if it.get("local") and it.get("file"):
+                url = f"{base}/music/{quote(it['file'])}"
+            else:
+                url = f"{base}/stream/{i}?mode={key}"
+            who = f"{it.get('artist')} - " if it.get("artist") else ""
+            dur = int(it.get("duration") or -1)
+            lines.append(f"#EXTINF:{dur},{who}{it.get('title', '')}")
+            lines.append(url)
+            count += 1
+    out = os.path.abspath(args.out)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print(f"已写出 {count} 首 -> {out}（地址前缀 {base}）")
+
 
 
 def build_parser():
@@ -965,6 +1039,14 @@ def build_parser():
     p.add_argument("--port", type=int, default=8902)
     p.add_argument("--host", default="0.0.0.0")
     p.set_defaults(func=cmd_serve)
+    p = sub.add_parser("m3u8", help="导出 m3u8 播放列表（绝对地址用 config.json 里的域名）")
+    p.add_argument("playlist", nargs="?", default=None, help="单个歌单 JSON（或用 --modes 指定多模式）")
+    p.add_argument("--modes", default=None, help="模式配置 modes.json")
+    p.add_argument("--mode", default=None, help="只导出某个模式，默认导出默认模式")
+    p.add_argument("--out", default="playlist.m3u8")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8902)
+    p.set_defaults(func=cmd_m3u8)
     return ap
 
 

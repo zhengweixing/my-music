@@ -94,6 +94,31 @@ python3 scripts/gen_icon.py "<数据目录>/apple-touch-icon.png"   # 参数是�
 
 换完在 Safari 里删掉旧图标重新添加一次即可（Safari 会缓存旧图标）。
 
+## 域名配置
+
+数据目录下的 `config.json`（可选，参考仓库里的 `config.example.json`）：
+
+```json
+{
+  "site_name": "我的音乐",
+  "public_base_url": "http://music.uzyiot.com:10893"
+}
+```
+
+- `public_base_url`：对外地址。导出 m3u8、拼分享链接时用它作前缀；不配就退回 `http://<host>:<port>`。
+- `site_name`：站点名，默认「我的音乐」。
+- 环境变量 `PUBLIC_BASE_URL` 优先级最高，可临时覆盖：`PUBLIC_BASE_URL=https://music.example.com ./run.sh`。
+- 服务启动时会打印当前对外地址，`/api/config` 也能查到。
+
+导出 m3u8（VLC / IINA 直接打开）：
+
+```bash
+python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --out <数据目录>/播放列表.m3u8
+python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --mode sleep --out sleep.m3u8
+```
+
+已下载的歌用 `/music/<文件名>` 直取，未下载的用 `/stream/<i>?mode=<key>` 边听边下。
+
 ## 生成歌单
 
 ```bash
@@ -112,6 +137,7 @@ python3 scripts/playlist.py build list.txt --out <数据目录>/playlist.json --
 |---|---|
 | `/` | 播放器页面 |
 | `/api/modes` | 模式列表 |
+| `/api/config` | 站点配置（`site_name` / `public_base_url`） |
 | `/api/playlist?mode=<key>` | 某模式歌单 |
 | `/api/lyrics/<i>?mode=<key>` | 歌词（LRCLIB，简体化） |
 | `/api/cover/<i>?mode=<key>` | 封面（YouTube 缩略图代理 + 缓存） |

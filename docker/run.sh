@@ -40,6 +40,10 @@ run() {
     args+=(-e "HTTP_PROXY=$PROXY_URL" -e "HTTPS_PROXY=$PROXY_URL")
     echo "==> 使用代理 $PROXY_URL"
   fi
+  if [ -n "${PUBLIC_BASE_URL:-}" ]; then
+    args+=(-e "PUBLIC_BASE_URL=$PUBLIC_BASE_URL")
+    echo "==> 对外地址 $PUBLIC_BASE_URL（覆盖 config.json）"
+  fi
   args+=(-v "$DATA_DIR:/data" "$IMAGE")
 
   echo "==> 数据目录 $DATA_DIR -> /data"

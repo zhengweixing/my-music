@@ -22,3 +22,6 @@ venv/
 # 本地配置
 .env
 *.local.json
+
+# 本地站点配置（放数据目录，仓库里只留 config.example.json）
+/config.json

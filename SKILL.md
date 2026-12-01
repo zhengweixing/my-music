@@ -129,6 +129,8 @@ python3 scripts/playlist.py serve music/playlist.json --port 8902 --host 0.0.0.0
 #   {"key":"drive","name":"驾车模式","icon":"➤","desc":"路上好音乐","file":"drive-playlist.json"},
 #   {"key":"dj","name":"DJ模式","icon":"♬","desc":"动感舞曲","file":"dj-playlist.json"}]}
 python3 scripts/playlist.py serve --modes music/modes.json --port 8902 --host 0.0.0.0
+# 导出 m3u8（地址前缀取自 config.json 的 public_base_url）
+python3 scripts/playlist.py m3u8 --modes music/modes.json --out music/播放列表.m3u8
 ```
 新增 `/api/modes` 返回模式列表与各自歌曲数；所有取流/歌词/下载接口都带 `?mode=<key>` 按模式隔离，下载后写回各自歌单文件。顶部 header 固定常驻、滚动列表不遮挡；抽屉从 header 下方展开，也不盖住 header。列表页和播放页左上角都有 ☰ 打开抽屉选模式：在**列表视图**下切换只更新歌曲列表（不跳播放页、不自动播放），在**播放页**下切换则更新列表并从头播放。要加新模式：build 一个新歌单 + 在 modes.json 里加一项即可，无需改代码。
 
@@ -143,7 +145,16 @@ cd "$S/../docker"          # docker/Dockerfile + docker/run.sh
 ```
 改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），`./run.sh restart` 即生效，不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，启动带上 `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`（Mac 上的宿主机代理）；TUN 模式下直连即可，不用设。
 
-**本机固定对外地址**：`music.uzyiot.com:10893`（路由器把 10893 映射到本机 8902）。生成对外用的 m3u8/歌单时，URL 用 `http://music.uzyiot.com:10893/music/<编码文件名>` 或 `.../stream/<i>`，不要用 localhost。`/stream/<i>` 已改成服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
+**对外域名（config.json）**：数据目录下放 `config.json` 声明站点名和对外地址，服务启动时读取，`/api/config` 可查：
+```json
+{"site_name": "我的音乐", "public_base_url": "http://music.uzyiot.com:10893"}
+```
+`public_base_url` 是拼对外链接的唯一来源——生成 m3u8/分享链接时不要手写域名，直接让脚本拼：
+```bash
+python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --out <数据目录>/播放列表.m3u8
+# 单模式：--mode sleep；地址前缀来自 config.json，未配则用 http://<host>:<port>
+```
+临时换域名用环境变量覆盖（优先级最高）：`PUBLIC_BASE_URL=https://music.example.com ./run.sh`。当前本机对外地址是 `http://music.uzyiot.com:10893`（路由器把 10893 映射到本机 8902）。`/stream/<i>` 是服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
 
 > 注意：外部访问不要在设备上加 `192.168.5.3 music.uzyiot.com` 这类 host——host 只改 IP 不改端口，域名被指到内网 IP 后 10893 是路由器的外网映射端口、本机并不监听，反而打不开。加 host 就用 `:8902`，不加就走公网 `:10893`。
 
