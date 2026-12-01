@@ -313,10 +313,10 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .ft.open{transform:translateY(0)}
 .ftbg{position:absolute;inset:0;z-index:0;transition:background .7s}
 .ft .inner{position:relative;z-index:1;max-width:520px;width:100%;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 20px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
-.ftbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
-.ftmeta{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+.ftbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;justify-content:flex-start}
+.ftmeta{display:flex;flex-direction:column;flex:1 1 auto;min-height:120px;max-height:100%;overflow:hidden}
 /* 底部控制区：始终贴底，尺寸不随屏幕缩小 */
-.ftbottom{position:relative;z-index:20;flex:0 0 auto;padding-top:2px}
+.ftbottom{position:relative;z-index:20;flex:0 0 auto;padding-top:4px;margin-top:auto}
 .fttop{position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;min-height:40px;flex:0 0 auto}
 .ftmenu{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:22px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:4px 6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .fthandle{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.38)}
@@ -347,7 +347,7 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .dwitem .dm{width:100%;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:center}.dwitem .dn{display:block;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dwitem.on .dn{color:var(--brand)}
 .dwitem .dd{display:block;font-size:10px;color:var(--sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dwitem .ddt{display:inline-block;white-space:nowrap}.dwitem.on .dd.marquee{text-overflow:clip}.dwitem.on .dd.marquee .ddt{animation:ddmarquee var(--dd-dur,4s) ease-in-out infinite alternate}@keyframes ddmarquee{from{transform:translateX(0)}to{transform:translateX(var(--dd-shift,0px))}}.dwitem .dc{font-size:11px;color:var(--sub)}
 .dwfoot{padding:13px 22px 0;font-size:11px;color:var(--sub);text-align:center;border-top:1px solid var(--line)}
-.ftcover{position:relative;width:min(62vw,270px);height:min(62vw,270px);border-radius:50%;margin:6px auto 10px;flex:0 0 auto;
+.ftcover{position:relative;width:min(56vw,230px);height:min(56vw,230px);border-radius:50%;margin:10px auto 12px;flex:0 0 auto;
  box-shadow:0 22px 55px rgba(0,0,0,.4)}
 .vinyl{position:absolute;inset:0;border-radius:50%;overflow:hidden;
  background:repeating-radial-gradient(circle at 50% 50%,#16161c 0px,#16161c 2px,#24242c 3px,#24242c 4px);
@@ -363,40 +363,28 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
  background:linear-gradient(90deg,#e6e6ec,#9a9aa2);box-shadow:0 3px 8px rgba(0,0,0,.55);transform-origin:top center;transform:rotate(30deg);transition:transform .35s}
 .tonearm.playing{transform:rotate(19deg)}
 .tonearm::after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:15px;height:11px;border-radius:2px;background:#c9c9d0}
-/* 歌词区：随屏幕剩余高度伸缩，大屏显示多行，小屏显示少行（不出现滚动条） */
-.lyrics{text-align:center;margin:0 0 10px;flex:1 1 auto;min-height:0;max-height:none;display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:1px}
-.ly{display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:13px;color:rgba(255,255,255,.5);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s,font-size .2s;min-width:0}
-.ly.cur{font-size:21px;font-weight:700;color:#fff;line-height:1.35;white-space:normal;padding:5px 0;text-shadow:0 2px 12px rgba(0,0,0,.5);flex:1 1 auto;max-height:45%;overflow:hidden}
-.singer{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;max-width:100%;flex:0 0 auto}
-.ttline{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
-.singer .tt{font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.singer .nm{font-size:12px;color:var(--sub)}
-.social{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:0 6px 10px;flex:0 0 auto}
-.social .s{display:flex;align-items:center;gap:5px;height:28px;font-size:12px;color:rgba(255,255,255,.9);cursor:pointer;line-height:1}
-.social .s svg{width:15px;height:15px;fill:currentColor;display:block;flex:0 0 auto}
-.social .s span{display:flex;align-items:center;line-height:1}
-.social .sp{flex:1}
-.bar2{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex:0 0 auto}
-.tm{font-size:11px;color:rgba(255,255,255,.7);width:36px;font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:rgba(255,255,255,.28);outline:none;cursor:pointer;flex:1}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
-.nav{display:flex;align-items:center;justify-content:space-between;padding-top:8px;flex:0 0 auto}
-.nav .ni{width:58px;text-align:center;font-size:12px;color:rgba(255,255,255,.62);cursor:pointer}
-.nav .ni.on{color:#fff;font-weight:600}
-#navlist,#navmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#navlist .pmi,#navmore .pmi{font-size:17px;line-height:1;color:var(--brand);display:flex;align-items:center;justify-content:center;height:17px}
-#navlist .pmi svg,#navmore .pmi svg{width:17px;height:17px;fill:currentColor;display:block}
-#navlist .pmn,#navmore .pmn{font-size:11px;line-height:1}
-.social .s span,.timerbtn span{line-height:1}
-#navmore.on{color:var(--brand);font-weight:600}
-.nav .playbig{width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
-.nav .playbig svg{width:26px;height:26px;fill:#fff}
+/* 歌词区：随屏幕剩余高度伸缩，当前句固定居中，上下各显示若干行上下文 */
+.lyrics{position:relative;text-align:center;margin:2px 0 10px;flex:1 1 auto;min-height:120px;max-height:none;
+ display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:0;padding:0 2px;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);
+ mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.ly{display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+ font-size:14px;line-height:1.75;color:rgba(255,255,255,.42);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;
+ transition:color .25s,opacity .25s,transform .25s;opacity:.85}
+.ly.cur{font-size:22px;font-weight:700;line-height:1.4;color:#fff;white-space:normal;overflow:hidden;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:6px 0;margin:2px 0;
+ text-shadow:0 2px 14px rgba(0,0,0,.55);opacity:1}
+.ly.dim{opacity:.55}
+.lyrics .ly-empty{font-size:15px;color:rgba(255,255,255,.55);line-height:1.9}
+.ly-gap{flex:1 1 auto;min-height:0}
+.ly-roll{display:flex;flex-direction:column;justify-content:center;flex:0 1 auto;min-height:0;align-self:stretch;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);z-index:60;
  background:rgba(32,32,46,.95);border:1px solid var(--line);color:#fff;font-size:12px;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(min-width:521px){body{background:#08080d}.app,.mini{border-left:1px solid var(--line);border-right:1px solid var(--line)}.ft .inner{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 @media(max-width:420px){.hd .sub{display:none}.ftcover{margin:4px auto 8px;width:min(58vw,232px);height:min(58vw,232px)}.vinyl-label{font-size:44px}.social{gap:18px}.ly.cur{font-size:20px}}
-@media(max-height:740px){.ft .inner{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.eq{height:14px;margin:0 0 4px}.ftcover{width:min(46vw,186px);height:min(46vw,186px);margin:2px auto 6px}.vinyl-label{font-size:34px}.lyrics{max-height:64px;margin:0 0 6px}.ly{margin:2px 0;font-size:12px}.ly.cur{font-size:17px;margin:4px 0}.singer{margin-bottom:6px}.singer .tt{font-size:16px}.social{padding-bottom:6px}.nav{padding-top:2px}.nav .playbig{width:50px;height:50px}.nav .playbig svg{width:22px;height:22px}.bar2{margin-bottom:2px}}
+@media(max-height:740px){.ft .inner{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.ftcover{width:min(44vw,180px);height:min(44vw,180px);margin:2px auto 6px}.vinyl-label{font-size:32px}.lyrics{min-height:72px;margin:2px 0 8px}.ly{font-size:13px;line-height:1.65}.ly.cur{font-size:19px;padding:4px 0}.singer{margin-bottom:4px}.singer .tt{font-size:16px}.social{padding-bottom:8px}.social .s{height:30px}.bar2{margin:2px 0 10px}.nav .playbig{width:54px;height:54px;margin:0 4px}.nav .playbig svg{width:23px;height:23px}.nav .ni{min-height:46px}}
 /* 横屏/车载：右侧列表独立滚动，不受左侧播放面板的高度限制 */
 @media (orientation:landscape){
  .app{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0}
@@ -409,16 +397,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
  .ft .inner{max-width:none;padding:calc(8px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
  .fthandle{display:none}
  .fttop{min-height:30px}
- .ftcover{width:min(30vh,60%);height:min(30vh,60%);margin:0 auto 8px}
- .vinyl-label{font-size:32px}
- .singer{margin-bottom:6px}.singer .tt{font-size:15px}
- .lyrics{max-height:20vh;margin-bottom:6px;overflow:hidden}
- .ly{margin:2px 0;font-size:12px}.ly.cur{font-size:16px;margin:4px 0}
- .social{padding-bottom:6px}
+ .ftcover{width:min(28vh,56%);height:min(28vh,56%);margin:0 auto 8px}
+ .vinyl-label{font-size:30px}
+ .singer{margin-bottom:4px}.singer .tt{font-size:15px}
+ .lyrics{flex:1 1 auto;min-height:0;margin:2px 0 10px}
+ .ly{font-size:13px;line-height:1.7}.ly.cur{font-size:18px;padding:3px 0}
+ .social{padding-bottom:10px}
  .eq{height:14px;margin-bottom:4px}
- .bar2{margin-bottom:2px}
- .nav{padding-top:2px}
- .nav .playbig{width:52px;height:52px}.nav .playbig svg{width:23px;height:23px}
+ .bar2{margin:2px 0 12px}
+ .nav{padding:2px 0 4px;gap:4px}
+ .nav .ni{min-height:46px}
+ .nav .playbig{width:56px;height:56px;margin:0 6px}.nav .playbig svg{width:24px;height:24px}
  .app{margin-left:var(--pane);max-width:none;padding:calc(74px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
  .app .lh{max-width:760px;margin:0 auto 8px}
  .app ol{max-width:760px;margin:0 auto}
@@ -565,16 +554,32 @@ function parseLRC(src){const rows=[];String(src||'').split(/\r?\n/).forEach(line
  const text=line.replace(/\[\d{1,2}:\d{2}(?:\.\d+)?\]/g,'').trim()||'♪';
  tags.forEach(m=>rows.push({t:parseInt(m[1],10)*60+parseFloat(m[2]),text}))});
  return rows.sort((a,b)=>a.t-b.t)}
-function showLyricPlaceholder(a,b){const box=$('#lyricsBox');box.innerHTML='';[a,b].forEach((t,k)=>{if(!t)return;const d=document.createElement('div');d.className='ly'+(k===1?' cur':'');d.textContent=t;box.appendChild(d)})}
-function lyricSlots(){const box=$('#lyricsBox');const h=(box&&box.clientHeight)||0;const curH=box&&box.querySelector('.ly.cur')?box.querySelector('.ly.cur').offsetHeight:0;
- const side=Math.max(20,Math.round((h-Math.max(curH,26))/2/20));return Math.max(0,Math.min(7,side))}
-function renderLyrics(silent){const box=$('#lyricsBox');if(!box)return;
- if(!lyricLines.length){if(silent&&box.children.length)return;showLyricPlaceholder('♪ 暂无歌词',(list[cur]&&list[cur].title)||'我的音乐');return}
+function showLyricPlaceholder(a,b){const box=$('#lyricsBox');if(!box)return;box.innerHTML='';
+ const data=[a,b];data.forEach((t,k)=>{if(!t)return;const d=document.createElement('div');
+  d.className='ly ly-empty'+(k===1?' cur':'');d.textContent=t;box.appendChild(d)})}
+// 当前句上下各放几行：按歌词区高度算，小屏 1~2 行，大屏 3~4 行
+function lyricSlots(){const box=$('#lyricsBox');if(!box)return 1;
+ const h=box.clientHeight||0;const cur=box.querySelector('.ly.cur');
+ const curH=cur?cur.offsetHeight:30;
+ const side=Math.max(18,Math.round((h-curH)/2/(h>420?26:22)));
+ return Math.max(1,Math.min(4,side))}
+function renderLyrics(){const box=$('#lyricsBox');if(!box)return;
+ if(!lyricLines.length){showLyricPlaceholder('♪ 暂无歌词',(list[cur]&&list[cur].title)||'我的音乐');return}
+ const synced=lyricMode==='synced'&&lyricIdx>=0;
  const n=lyricSlots();
- const start=(lyricMode==='synced'&&lyricIdx>=0)?Math.max(0,lyricIdx-n):0;
+ const center=synced?lyricIdx:0;
+ const start=Math.max(0,center-n);
  const end=Math.min(lyricLines.length,start+n*2+1);
- const html=[];for(let k=start;k<end;k++){html.push('<div class="ly'+(k===lyricIdx?' cur':'')+'">'+esc(lyricLines[k].text||'♪')+'</div>')}
- box.innerHTML=html.join('')}
+ const rows=[];
+ for(let k=start;k<end;k++){
+  const isCur=k===center,dist=Math.abs(k-center);
+  rows.push('<div class="ly'+(isCur?' cur':'')+(dist>n-1?' dim':'')+'">'+esc(lyricLines[k].text||'♪')+'</div>')}
+ const pad='<div class="ly-gap"></div>';
+ box.innerHTML=pad+'<div class="ly-roll">'+rows.join('')+'</div>'+pad;
+ const roll=box.querySelector('.ly-roll'),c=box.querySelector('.ly.cur');
+ if(synced&&roll&&c){
+  const target=c.offsetTop+c.offsetHeight/2-roll.offsetHeight/2;
+  roll.style.transform='translateY('+(-target)+'px)'}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function loadLyrics(i){const req=++lyricReq;lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 正在查找歌词…','');
  try{const r=await fetch('/api/lyrics/'+origIdx(i)+modeQS()),d=await r.json();if(req!==lyricReq)return;
@@ -767,7 +772,7 @@ async function init(){const want=readModeParam();
  if(want&&curMode===want&&list.length&&!ft.classList.contains('open'))openFT()}
 // 歌词区尺寸变化（横竖屏、窗口缩放）后按新的可用高度重新分配行数
 let _lyTimer=0;
-function scheduleLyricReflow(){clearTimeout(_lyTimer);_lyTimer=setTimeout(()=>{if(lyricLines.length)renderLyrics()},120)}
+function scheduleLyricReflow(){clearTimeout(_lyTimer);_lyTimer=setTimeout(()=>{if(lyricLines.length)renderLyrics()},160)}
 if(window.ResizeObserver){const lb=$('#lyricsBox');if(lb)new ResizeObserver(()=>scheduleLyricReflow()).observe(lb)}
 window.addEventListener('orientationchange',()=>setTimeout(scheduleLyricReflow,260));
 window.addEventListener('resize',scheduleLyricReflow);
