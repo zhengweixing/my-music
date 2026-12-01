@@ -17,8 +17,8 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
 
-IMAGE="${IMAGE:-yt-music-player:latest}"
-NAME="${NAME:-yt-music}"
+IMAGE="${IMAGE:-my-music:latest}"
+NAME="${NAME:-my-music}"
 PORT="${PORT:-8902}"
 DATA_DIR="${MUSIC_DATA_DIR:-/Users/kenneth/MyProject/Workbuddy AI/Claw/music}"
 

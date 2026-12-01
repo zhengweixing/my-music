@@ -56,9 +56,9 @@ open http://127.0.0.1:8902/
 它本质就是一条 `docker build` + 一条 `docker run`，没有 compose 依赖：
 
 ```bash
-docker build -t yt-music-player:latest -f docker/Dockerfile .
-docker run -d --name yt-music --restart unless-stopped -p 8902:8902 \
-  -e MUSIC_DIR=/data -v "<数据目录>:/data" yt-music-player:latest
+docker build -t my-music:latest -f docker/Dockerfile .
+docker run -d --name my-music --restart unless-stopped -p 8902:8902 \
+  -e MUSIC_DIR=/data -v "<数据目录>:/data" my-music:latest
 ```
 
 服务读取数据目录里的 `modes.json` 和各模式的 `*-playlist.json`。数据目录默认是
