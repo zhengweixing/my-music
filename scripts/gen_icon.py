@@ -53,25 +53,53 @@ def pixel(x, y):
     return tuple(clamp(c) for c in rgb)
 
 
-def main(out):
+def render(size=W, ss=2):
+    """渲染 size×size 的 PNG 字节；ss 倍超采样后降采样，缩小时边缘更干净。"""
+    n = size * ss
+    k = W / float(n)                      # 采样坐标换算回 180 的设计空间
+    grid = []
+    for y in range(n):
+        yy = (y + 0.5) * k
+        grid.append([pixel((x + 0.5) * k, yy) for x in range(n)])
+
     raw = bytearray()
-    for y in range(H):
-        raw.append(0)  # PNG filter: none
-        for x in range(W):
-            raw.extend(pixel(x, y))
+    for y in range(size):
+        raw.append(0)                     # PNG filter: none
+        for x in range(size):
+            r = g = b = 0
+            for dy in range(ss):
+                for dx in range(ss):
+                    p = grid[y * ss + dy][x * ss + dx]
+                    r += p[0]
+                    g += p[1]
+                    b += p[2]
+            cnt = ss * ss
+            raw.extend((r // cnt, g // cnt, b // cnt))
 
     def chunk(tag, data):
         return (struct.pack(">I", len(data)) + tag + data
                 + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
 
     png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0))
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
     png += chunk(b"IEND", b"")
+    return png
+
+
+def main(out, size=W):
+    png = render(size)
     with open(out, "wb") as f:
         f.write(png)
     print(f"wrote {out} ({len(png)} bytes)")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "apple-touch-icon.png")
+    import argparse
+
+    ap = argparse.ArgumentParser(description="生成黑胶图标 PNG")
+    ap.add_argument("out", nargs="?", default="apple-touch-icon.png")
+    ap.add_argument("--size", type=int, default=W, help="边长像素，默认 180")
+    a = ap.parse_args()
+    main(a.out, a.size)
+

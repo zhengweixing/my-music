@@ -25,3 +25,13 @@ venv/
 
 # 本地站点配置（放数据目录，仓库里只留 config.example.json）
 /config.json
+
+# 桌面客户端构建产物
+client/dist/
+client/build/
+client/assets/*.png
+client/assets/*.icns
+client/assets/*.ico
+client/_buildinfo.py
+client/client.json
+.venv-client/

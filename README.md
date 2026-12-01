@@ -21,6 +21,10 @@ SKILL.md                 # 技能说明（AI agent 读取的入口）
 scripts/ytdl.py          # 下载 / 搜索 / 建库 / 静态服务（只依赖 Python 3 标准库）
 scripts/playlist.py      # 在线歌单服务 + 内置播放器（HTTP 服务，内嵌 HTML/JS）
 scripts/gen_icon.py      # 生成 iOS 主屏图标
+client/app.py            # 桌面客户端（pywebview 原生窗口，连 Docker 服务端）
+client/build.py          # 多平台打包脚本（PyInstaller，自动生成各平台图标）
+client/requirements.txt  # 客户端构建依赖
+.github/workflows/build-client.yml  # Mac / Windows / Linux 自动出包
 docker/Dockerfile        # 服务镜像：python-slim + ffmpeg + yt-dlp + deno + opencc
 docker/run.sh            # 启动脚本（纯 docker build + docker run，不用 compose）
 references/              # 参数、cookies/代理、音乐库结构说明
@@ -93,6 +97,47 @@ python3 scripts/gen_icon.py "<数据目录>/apple-touch-icon.png"   # 参数是�
 ```
 
 换完在 Safari 里删掉旧图标重新添加一次即可（Safari 会缓存旧图标）。
+
+## 桌面客户端（Mac / Windows / Linux）
+
+服务端还是那个 Docker 容器，客户端只是一个原生窗口（pywebview + 系统自带 WebView），把播放器装进去：
+独立图标、没有地址栏、支持全屏，双击就是 App，播放和左滑删除的行为跟网页版一致。
+
+**编译**
+
+```bash
+python3 -m venv .venv-client && source .venv-client/bin/activate
+pip install -r client/requirements.txt
+
+python client/build.py                                  # 编译当前平台
+python client/build.py --url http://192.168.5.3:8902    # 换编进客户端的默认地址
+python client/build.py --target mac --arch universal2 --dmg   # Intel + Apple 芯片通用包
+```
+
+产物在 `client/dist/`：
+
+| 平台 | 产物 | 说明 |
+|:---|:---|:---|
+| macOS | `my-music.app` / `my-music-<ver>-<arch>.dmg` | 已做 ad-hoc 签名，本机双击即可 |
+| Windows | `my-music.exe` | 依赖系统 WebView2（Win11 自带） |
+| Linux | `my-music` | 需要 `libwebkit2gtk-4.1` / `gir1.2-webkit2-4.1` |
+
+常用参数：`--target auto|mac|win|linux`、`--arch`、`--url`、`--onefile`（单文件，启动慢一点）、
+`--no-dmg`、`--zip`、`--name`。图标由 `scripts/gen_icon.py` 现场生成，mac 自动转 `.icns`、Windows 转 `.ico`，
+不用准备素材。
+
+**首次打开**
+
+连得上就直接进播放器；连不上会显示一张错误页，点「改地址」填服务端地址（比如 `http://192.168.5.3:8902`），
+探通后自动进播放器。地址保存在 `~/Library/Application Support/my-music/client.json`
+（Windows 是 `%APPDATA%\my-music`，Linux 是 `~/.config/my-music`）；想做绿色便携版，把 `client.json`
+放在可执行文件旁边，配置就写在它旁边。mac 菜单栏「视图」里有重新加载 / 服务器地址 / 在浏览器中打开。
+
+**三平台一起出包**
+
+PyInstaller 不能交叉编译，Windows / Linux 的包得在对应系统上编。仓库带了 GitHub Actions：
+`.github/workflows/build-client.yml`，手动触发（可填默认地址）或推 `v*` tag 时，三个平台各出一份产物，
+到 Actions 页面下载 artifact 即可。
 
 ## 域名配置
 
