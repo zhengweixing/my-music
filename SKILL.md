@@ -145,16 +145,19 @@ cd "$S/../docker"          # docker/Dockerfile + docker/run.sh
 ```
 改歌单：只需在 music 目录 build 出新 JSON（或改 modes.json），`./run.sh restart` 即生效，不用重建镜像。基础镜像走 `docker.m.daocloud.io` 加速器（Docker Hub 直连超时）。容器需外网拉流时，启动带上 `PROXY_URL=http://host.docker.internal:<端口> ./run.sh`（Mac 上的宿主机代理）；TUN 模式下直连即可，不用设。
 
-**对外域名（config.json）**：数据目录下放 `config.json` 声明站点名和对外地址，服务启动时读取，`/api/config` 可查：
-```json
-{"site_name": "我的音乐", "public_base_url": "http://music.uzyiot.com:10893"}
+**对外域名（启动时注入）**：域名不写在代码里，`docker/run.sh` 顶部有默认值，启动时以环境变量传给容器，改域名不用动代码：
+```bash
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://music.uzyiot.com:10893}"   # 对外地址
+SITE_NAME="${SITE_NAME:-我的音乐}"                                     # 站点名（页面标题）
+# 临时换：PUBLIC_BASE_URL=https://music.example.com ./run.sh restart
 ```
+服务启动会打印「对外地址」，`/api/config` 可查；数据目录放 `config.json` 可作兜底，但环境变量优先级更高。
 `public_base_url` 是拼对外链接的唯一来源——生成 m3u8/分享链接时不要手写域名，直接让脚本拼：
 ```bash
 python3 scripts/playlist.py m3u8 --modes <数据目录>/modes.json --out <数据目录>/播放列表.m3u8
-# 单模式：--mode sleep；地址前缀来自 config.json，未配则用 http://<host>:<port>
+# 单模式：--mode sleep；地址前缀来自 PUBLIC_BASE_URL，未配则用 http://<host>:<port>
 ```
-临时换域名用环境变量覆盖（优先级最高）：`PUBLIC_BASE_URL=https://music.example.com ./run.sh`。当前本机对外地址是 `http://music.uzyiot.com:10893`（路由器把 10893 映射到本机 8902）。`/stream/<i>` 是服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
+当前本机对外地址是 `http://music.uzyiot.com:10893`（路由器把 10893 映射到本机 8902）。`/stream/<i>` 是服务端代理（返回 200 音频流、支持 Range 拖动，不再 302），取流用本机出口 IP，客户端跨网也能播；`/music/` 本地文件则任何网络都可直取。
 
 > 注意：外部访问不要在设备上加 `192.168.5.3 music.uzyiot.com` 这类 host——host 只改 IP 不改端口，域名被指到内网 IP 后 10893 是路由器的外网映射端口、本机并不监听，反而打不开。加 host 就用 `:8902`，不加就走公网 `:10893`。
 

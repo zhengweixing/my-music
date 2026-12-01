@@ -827,7 +827,12 @@ class PlayHandler(BaseHTTPRequestHandler):
         pl = self._pl(mode)
         music_dir = pl["music_dir"]
         if path in ("/", "/index.html"):
-            data = PLAYER_HTML.encode("utf-8")
+            html = PLAYER_HTML
+            name = (self.site_config.get("site_name") or "").strip()
+            if name and name != "我的音乐":
+                html = (html.replace("<title>我的音乐</title>", f"<title>{name}</title>")
+                            .replace('content="我的音乐">', f'content="{name}">'))
+            data = html.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
@@ -948,6 +953,9 @@ def _load_site_config(*dirs):
     env = os.environ.get("PUBLIC_BASE_URL")
     if env:
         cfg["public_base_url"] = env.strip().rstrip("/")
+    env_name = os.environ.get("SITE_NAME")
+    if env_name:
+        cfg["site_name"] = env_name.strip()
     return cfg
 
 
@@ -987,7 +995,7 @@ def cmd_serve(args):
     shown = args.host if args.host != "0.0.0.0" else "本机IP"
     print(f"在线歌单播放器已启动: http://{shown}:{args.port}/")
     if site.get("public_base_url"):
-        print(f"对外地址（config.json）: {site['public_base_url']}")
+        print(f"对外地址: {site['public_base_url']}")
     print(f"{len(mode_meta)} 个模式 · 默认「{default_mode}」{len(first['songs'])} 首 · 在线流播放，播完自动下载下一首")
     try:
         srv.serve_forever()

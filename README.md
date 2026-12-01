@@ -96,19 +96,26 @@ python3 scripts/gen_icon.py "<数据目录>/apple-touch-icon.png"   # 参数是�
 
 ## 域名配置
 
-数据目录下的 `config.json`（可选，参考仓库里的 `config.example.json`）：
+域名在**容器启动时**注入，不用额外维护配置文件。`docker/run.sh` 顶部有默认值：
 
-```json
-{
-  "site_name": "我的音乐",
-  "public_base_url": "http://music.uzyiot.com:10893"
-}
+```bash
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://music.uzyiot.com:10893}"
+SITE_NAME="${SITE_NAME:-我的音乐}"
 ```
 
-- `public_base_url`：对外地址。导出 m3u8、拼分享链接时用它作前缀；不配就退回 `http://<host>:<port>`。
-- `site_name`：站点名，默认「我的音乐」。
-- 环境变量 `PUBLIC_BASE_URL` 优先级最高，可临时覆盖：`PUBLIC_BASE_URL=https://music.example.com ./run.sh`。
-- 服务启动时会打印当前对外地址，`/api/config` 也能查到。
+换域名两种方式，都不用改代码：
+
+```bash
+# 一次性覆盖
+PUBLIC_BASE_URL=https://music.example.com SITE_NAME=我的音乐 ./run.sh restart
+
+# 长期改：直接编辑 run.sh 顶部那两行默认值
+```
+
+启动时会打印 `==> 对外域名 ... 站点名「...」`，容器日志里也能看到；`/api/config` 可查当前值，页面标题也用 `SITE_NAME`。
+
+- `public_base_url`：导出 m3u8、拼分享链接时的地址前缀；不配则退回 `http://<host>:<port>`。
+- 也支持数据目录里放 `config.json`（见 `config.example.json`）作为兜底，环境变量优先级更高。
 
 导出 m3u8（VLC / IINA 直接打开）：
 
