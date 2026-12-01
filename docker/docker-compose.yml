@@ -1,0 +1,23 @@
+services:
+  music:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: yt-music-player:latest
+    container_name: yt-music
+    restart: unless-stopped
+    ports:
+      - "8902:8902"
+    environment:
+      # TUN 模式下容器直连外网即可，默认不设代理（避免继承宿主机 127.0.0.1 的错误代理）。
+      # 若某天没开 TUN、需要走宿主机代理，取消注释并填 host.docker.internal：
+      # - HTTP_PROXY=http://host.docker.internal:7890
+      # - HTTPS_PROXY=http://host.docker.internal:7890
+      - NO_PROXY=localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # 宿主机数据目录 -> 容器 /data。skill 只需更新这里的 JSON，重启容器即生效。
+      # 用 MUSIC_DATA_DIR 环境变量覆盖（不设时用默认路径）：
+      #   MUSIC_DATA_DIR=/path/to/music docker compose up -d
+      - "${MUSIC_DATA_DIR:-/Users/kenneth/MyProject/Workbuddy AI/Claw/music}:/data"

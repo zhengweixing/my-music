@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# 音频与运行时数据（体积大，不入库）
+*.mp3
+*.m4a
+*.webm
+*.opus
+*.flac
+*.wav
+*.mp4
+*.m3u8
+/data/
+!data/.gitkeep
+
+# 本地配置
+.env
+*.local.json
