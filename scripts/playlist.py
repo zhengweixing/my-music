@@ -456,10 +456,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lyricpanel .lpbody{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;
  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);
  mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
-.lyricpanel .pl{font-size:18px;line-height:2.1;color:rgba(255,255,255,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:color .25s,font-size .25s}
-.lyricpanel .pl.cur{font-size:30px;line-height:1.45;font-weight:800;color:#fff;white-space:normal;padding:8px 0;letter-spacing:.5px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.lyricpanel .pl.cur.near{font-size:24px;font-weight:700;color:rgba(255,255,255,.72);padding:4px 0;display:block;white-space:nowrap;text-overflow:ellipsis}
+.lyricpanel .pl{font-size:16px;line-height:2;color:rgba(255,255,255,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:color .25s,font-size .25s}
+.lyricpanel .pl.cur{font-size:23px;line-height:1.4;font-weight:700;color:#fff;white-space:normal;padding:6px 0;letter-spacing:.3px;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lyricpanel .pl.cur.near{font-size:19px;font-weight:600;color:rgba(255,255,255,.74);padding:3px 0;display:block;white-space:nowrap;text-overflow:ellipsis}
 .lyricpanel .pl.far{opacity:.7}
+@media (max-height:480px){
+ .lyricpanel .pl{font-size:15px;line-height:1.9}
+ .lyricpanel .pl.cur{font-size:21px;line-height:1.35;padding:4px 0}
+ .lyricpanel .pl.cur.near{font-size:17px}
+}
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
  /* 矮屏车载：歌词保留，最小显示一行当前句；封面按剩余空间收紧 */
  .lyrics{min-height:30px;margin:2px 0 6px;padding:0}
