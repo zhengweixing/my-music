@@ -446,9 +446,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  body.ft-lite #topbar{display:none}
  body.ft-lite .lyricpanel{display:flex}
  body.ft-lite #navlist .pmi{color:#fff}
+ /* 歌词面板区域：让左侧 ftbg 只铺右半屏，背景与播放面板同源 */
+ body.ft-lite .ftbg{left:var(--pane);background-color:#08080d!important}
+ body.ft-lite .ft{background:#08080d}
 }
 /* 横屏歌词面板：默认隐藏，仅列表收起时在右半屏显示 */
-.lyricpanel{display:none;position:fixed;top:0;right:0;bottom:0;left:var(--pane,46vw);z-index:40;flex-direction:column;padding:calc(env(safe-area-inset-top)) 26px calc(14px + env(safe-area-inset-bottom));background:#08080d;transform:none}
+.lyricpanel{display:none;position:fixed;top:0;right:0;bottom:0;left:var(--pane,46vw);z-index:40;flex-direction:column;padding:calc(env(safe-area-inset-top)) 26px calc(14px + env(safe-area-inset-bottom));background:transparent;transform:none}
 .lyricpanel .lpbody{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;
  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);
  mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
@@ -456,11 +459,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lyricpanel .pl.cur{font-size:30px;line-height:1.45;font-weight:800;color:#fff;white-space:normal;padding:8px 0;letter-spacing:.5px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .lyricpanel .pl.cur.near{font-size:24px;font-weight:700;color:rgba(255,255,255,.72);padding:4px 0;display:block;white-space:nowrap;text-overflow:ellipsis}
 .lyricpanel .pl.far{opacity:.7}
-.lyricpanel .lpmt{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:44px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.lyricpanel .lpmt{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:44px;padding-top:10px}
 .lyricpanel .lpmt .tt{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lyricpanel .lpmt .nm{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lyricpanel .lpmt .sp{flex:1}
-.lyricpanel .lpmt .lpclose{flex:0 0 auto;font-size:12px;color:var(--sub);border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:0 12px;height:28px;display:flex;align-items:center;gap:4px;cursor:pointer}
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
  /* 矮屏车载：歌词保留，最小显示一行当前句；封面按剩余空间收紧 */
  .lyrics{min-height:30px;margin:2px 0 6px;padding:0}
@@ -523,7 +525,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  <div class="lpmt">
   <div class="tt" id="lpTitle">未知歌曲</div>
   <div class="sp"></div>
-  <div class="lpclose" id="lpClose">收起歌词</div>
  </div>
 </div>
 <div class="dwmask" id="dwmask"></div>
@@ -766,7 +767,6 @@ $('#mprev').onclick=e=>{e.stopPropagation();const i=pickPrev();if(i>=0)play(i)};
 function ftCenter(){openFT();document.body.classList.remove('ft-lite')}function toggleList(){const on=document.body.classList.toggle('ft-lite');if(on)setTimeout(renderLP,60)}
 $('#dlsocial').onclick=()=>{if(cur<0)return;downloadOne(cur)};$('#navmore').onclick=cyclePM;
 $('#navlist').onclick=()=>{const wide=window.matchMedia('(orientation:landscape) and (min-width:680px)').matches;if(wide)toggleList();else closeFT()};
-$('#lpClose').onclick=()=>{document.body.classList.remove('ft-lite')};
 // 播放页手势：上/下滑=上一首/下一首，右滑=打开听歌模式，左滑=回到播放列表
 let gx0=null,gy0=null,gLock=null,gReady=false;
 const landMQ=window.matchMedia('(orientation:landscape) and (min-width:680px)');
