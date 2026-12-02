@@ -535,7 +535,7 @@ const PMODES=[{k:'order',n:'顺序',i:'⇢'},{k:'shuffle',n:'随机',i:'⤨'},{k
 let playMode='order';
 function pmeta(){return PMODES.find(p=>p.k===playMode)||PMODES[0]}
 function renderPM(){const m=pmeta(),el=$('#navmore');el.innerHTML=`<span class="pmi">${m.i}</span><span class="pmn">${m.n}</span>`;el.classList.toggle('on',playMode!=='order')}
-function cyclePM(){const i=PMODES.findIndex(p=>p.k===playMode);playMode=PMODES[(i+1)%PMODES.length].k;renderPM();tip('播放模式：'+pmeta().n)}
+function cyclePM(){const i=PMODES.findIndex(p=>p.k===playMode);playMode=PMODES[(i+1)%PMODES.length].k;renderPM()}
 function pickNext(){const n=list.length;if(!n)return -1;
  if(playMode==='shuffle'){if(n===1)return 0;let i;do{i=Math.floor(Math.random()*n)}while(i===cur);return i}
  const nx=cur+1;if(nx<n)return nx;return playMode==='loop'?0:-1}
@@ -550,7 +550,7 @@ function grad(i){const h=hue(i);return `linear-gradient(135deg,hsl(${h} 85% 60%)
 function glow(i){const h=hue(i);return `radial-gradient(70% 70% at 25% 20%,hsl(${h} 60% 22%) 0%,transparent 60%),radial-gradient(70% 70% at 80% 75%,hsl(${(h+70)%360} 55% 20%) 0%,transparent 60%)`}
 function glowBright(i){const h=hue(i);return `linear-gradient(175deg,hsl(${h} 38% 42%) 0%,hsl(${h} 34% 30%) 52%,hsl(${(h+35)%360} 28% 16%) 100%)`}
 function fmt(s){if(!isFinite(s)||s<0)return'0:00';s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function tip(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+function tip(t,quiet){if(quiet)return;toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 function initial(it){return(it&&it.title||'♪').trim().charAt(0).toUpperCase()}
 const DEL_W=82;
 function removedKey(){return 'music_removed_'+curMode}
@@ -589,7 +589,7 @@ async function loadLyrics(i){const req=++lyricReq;lyricLines=[];lyricIdx=-1;lyri
   if(d.synced){lyricLines=parseLRC(d.synced);lyricMode='synced'}
   else if(d.plain){lyricLines=d.plain.split(/\n+/).map(t=>({t:-1,text:t.trim()})).filter(x=>x.text);lyricMode='plain'}
   else throw new Error('no lyrics');
-  renderLyrics();if(lyricMode==='plain')tip('找到文本歌词（无时间轴）')}
+  renderLyrics()}
  catch(e){if(req!==lyricReq)return;showLyricPlaceholder('♪ 暂无歌词',(list[i]&&list[i].title)||'我的音乐')}}
 function updateLyrics(){if(lyricMode!=='synced'||!lyricLines.length)return;
  const t=audio.currentTime||0;let idx=0;
@@ -637,7 +637,7 @@ function render(){const ol=$('#list');ol.innerHTML='';list.forEach((it,i)=>{
   if(li.classList.contains('swiped')){front.style.transform='';li.classList.remove('swiped');return}
   play(i);openFT()};
  li.querySelector('.song-del').onclick=e=>{e.stopPropagation();deleteSong(i)};
- li.querySelector('.tag').onclick=e=>{e.stopPropagation();if(!it.local)downloadOne(i);else tip('已是本地歌曲')};
+ li.querySelector('.tag').onclick=e=>{e.stopPropagation();if(!it.local)downloadOne(i);else tip('已是本地歌曲',1)};
  bindSwipe(li,front);ol.appendChild(li)})}
 function deleteSong(i){if(i<0||i>=list.length)return;
  const it=list[i],k=songKey(it);
@@ -664,7 +664,7 @@ function paint(i){const it=list[i];if(!it)return;document.getElementById('bg').s
  loadLyrics(i)}
 function play(i,auto){if(i<0||i>=list.length)return;cur=i;render();paint(i);const it=list[i];
  initViz();
- audio.src=it.local?'/music/'+enc(it.file):'/stream/'+origIdx(i)+modeQS();audio.play().then(()=>setPlaying(true)).catch(e=>{setPlaying(false);tip(auto?'点播放键开始':'播放失败: '+e.message)})}
+ audio.src=it.local?'/music/'+enc(it.file):'/stream/'+origIdx(i)+modeQS();audio.play().then(()=>setPlaying(true)).catch(e=>{setPlaying(false);tip('播放失败')})}
 function setPlaying(on){$('#pbi').innerHTML=on?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
  $('#mppi').innerHTML=on?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
  $('#vinyl').classList.toggle('playing',!!on);$('#tonearm').classList.toggle('playing',!!on)}
@@ -690,7 +690,7 @@ async function switchMode(key){if(key===curMode){closeDW();return}
  const inPlayer=ft.classList.contains('open');curMode=key;syncModeURL(key);closeDW();
  const m=modes.find(x=>x.key===key);setModeTitle();
  audio.pause();setPlaying(false);await loadPlaylist(inPlayer);
- tip('已切换到 '+((m&&m.name)||key)+(inPlayer?'':' · 列表已更新'))}
+ tip('已切换到 '+((m&&m.name)||key),1)}
 async function loadPlaylist(autoPlay){try{const r=await fetch('/api/playlist'+modeQS()),d=await r.json();
  const rem=getRemoved();list=(d.songs||[]).map((it,k)=>Object.assign({},it,{_idx:k})).filter(it=>rem.indexOf(songKey(it))<0);
  if(d.version)serverVer=d.version;
@@ -703,7 +703,7 @@ $('#playbig').onclick=()=>toggle();$('#mpp').onclick=e=>{e.stopPropagation();tog
 function toggle(){if(cur<0){play(0);return}if(audio.paused)audio.play().then(()=>setPlaying(true)).catch(e=>tip(e.message));else{audio.pause();setPlaying(false)}}
 $('#navprev').onclick=()=>{const i=pickPrev();if(i>=0)play(i)};$('#navnext').onclick=()=>{const i=pickNext();if(i>=0)play(i)};
 $('#mprev').onclick=e=>{e.stopPropagation();const i=pickPrev();if(i>=0)play(i)};$('#mnext').onclick=e=>{e.stopPropagation();const i=pickNext();if(i>=0)play(i)};
-$('#dlsocial').onclick=()=>{if(cur<0)return;if(list[cur]&&list[cur].local){tip('已是本地歌曲');return}downloadOne(cur)};$('#navmore').onclick=cyclePM;$('#navlist').onclick=closeFT;
+$('#dlsocial').onclick=()=>{if(cur<0)return;downloadOne(cur)};$('#navmore').onclick=cyclePM;$('#navlist').onclick=closeFT;
 // 播放页手势：上/下滑=上一首/下一首，右滑=打开听歌模式，左滑=回到播放列表
 let gx0=null,gy0=null,gLock=null,gReady=false;
 const landMQ=window.matchMedia('(orientation:landscape) and (min-width:680px)');
@@ -731,13 +731,13 @@ $('#seek').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.targ
 audio.ontimeupdate=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;$('#seek').value=Math.round(p*1000);$('#mbar').style.width=(p*100)+'%';$('#cur').textContent=fmt(audio.currentTime);updateLyrics()};
 audio.onseeked=updateLyrics;
 audio.onloadedmetadata=()=>{$('#dur').textContent=fmt(audio.duration||(list[cur]&&list[cur].duration))};
-audio.onended=()=>{const n=pickNext();if(n>=0){tip('播完，自动下载下一首…');downloadOne(n).then(()=>play(n))}else{setPlaying(false);tip('歌单播放完毕')}};
+audio.onended=()=>{const n=pickNext();if(n>=0){downloadOne(n).then(()=>play(n))}else{setPlaying(false);tip('歌单播放完毕')}};
 audio.onerror=()=>{setPlaying(false);tip('音频加载失败')};
 async function downloadOne(i){if(downloading||i<0||i>=list.length)return false;downloading=true;tip('正在下载：'+(list[i].title||'')+'…');
  try{const r=await fetch('/api/download/'+origIdx(i)+modeQS()),d=await r.json();if(!d.ok)throw new Error(d.error||'download failed');
-  list[i].local=true;list[i].file=d.file;render();if(i===cur)paint(i);tip('已下载：'+list[i].title);return true}
+  list[i].local=true;list[i].file=d.file;render();if(i===cur)paint(i);return true}
  catch(e){tip('下载失败：'+e.message);return false}finally{downloading=false}}
-$('#dlall').onclick=async()=>{for(let i=0;i<list.length;i++){if(!list[i].local)await downloadOne(i)}tip('全部下载完成')};
+$('#dlall').onclick=async()=>{for(let i=0;i<list.length;i++){if(!list[i].local)await downloadOne(i)}tip('全部下载完成',1)};
 // sleep timer: pick 30/60/120 min, countdown then pause
 let timerEnd=0,timerTotal=0,timerInt=null,timerMin=0;
 function fmtLeft(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+String(m).padStart(2,'0')+':00':m+':'+String(s%60).padStart(2,'0')}
@@ -746,14 +746,14 @@ function renderTimer(){const btn=$('#timerBtn'),lab=$('#timerLabel');
  else{btn.classList.remove('on');lab.textContent=timerMin?fmtLeft(timerMin*60):'定时'}}
 function stopTimer(silent){timerEnd=0;timerTotal=0;timerMin=0;if(timerInt){clearInterval(timerInt);timerInt=null}renderTimer();
  document.querySelectorAll('#timerMenu [data-ck]').forEach(x=>x.textContent=(+x.dataset.ck===timerMin)?'✓':'');
- if(!silent)tip('已关闭定时')}
+ }
 function startTimer(min){timerMin=min;timerTotal=min*60;timerEnd=Date.now()+timerTotal*1000;
  if(timerInt)clearInterval(timerInt);
  timerInt=setInterval(()=>{const left=(timerEnd-Date.now())/1000;
-  if(left<=0){stopTimer(true);audio.pause();setPlaying(false);tip('定时结束，已暂停播放')}
+  if(left<=0){stopTimer(true);audio.pause();setPlaying(false)}
   else renderTimer()},1000);
  renderTimer();document.querySelectorAll('#timerMenu [data-ck]').forEach(x=>x.textContent=(+x.dataset.ck===min)?'✓':'');
- tip('定时 '+fmtLeft(timerTotal)+' 后暂停')}
+ tip('定时 '+fmtLeft(timerTotal)+' 后暂停',1)}
 $('#timerBtn').onclick=e=>{e.stopPropagation();$('#timerMenu').classList.toggle('on')};
 document.querySelectorAll('#timerMenu [data-min]').forEach(el=>el.onclick=e=>{e.stopPropagation();
  const min=+el.dataset.min;$('#timerMenu').classList.remove('on');if(!min)stopTimer();else startTimer(min)});
@@ -765,10 +765,10 @@ async function init(){const want=readModeParam();
   curMode=(want&&modes.some(x=>x.key===want))?want:(d.default||'list');
   if(d.version)serverVer=d.version;
  }catch(e){modes=[];curMode='list'}
- if(want&&curMode!==want)tip('没有「'+want+'」这个歌单，已回到默认');
+ if(want&&curMode!==want)tip('没有「'+want+'」这个歌单，已回到默认',1);
  syncModeURL(curMode);
  const m=modes.find(x=>x.key===curMode);setModeTitle();
- renderPM();await loadPlaylist(true);tip('共 '+list.length+' 首 · 点左上角 ☰ 切换模式');
+ renderPM();await loadPlaylist(true);
  startVersionWatch();
  // 带 ?mode= 直达时，直接展开播放页开始播，省一次点击
  if(want&&curMode===want&&list.length&&!ft.classList.contains('open'))openFT()}
@@ -788,7 +788,7 @@ async function pollVersion(){if(verBusy||document.hidden)return;verBusy=true;
   if(d.version&&serverVer&&d.version!==serverVer)await applyUpdate(d.version);
   else if(d.version)serverVer=d.version
  }catch(e){}finally{verBusy=false}}
-async function applyUpdate(ver){serverVer=ver;tip('歌单有更新，正在刷新…');
+async function applyUpdate(ver){serverVer=ver;tip('歌单有更新，正在刷新…',1);
  const wasPlaying=cur>=0&&!audio.paused,pos=audio.currentTime||0,key=cur>=0?songKey(list[cur]):'';
  try{const r=await fetch('/api/modes',{cache:'no-store'}),dm=await r.json();
   if(dm.version)serverVer=dm.version;
@@ -809,7 +809,7 @@ async function applyUpdate(ver){serverVer=ver;tip('歌单有更新，正在刷�
   else if(!list.length){cur=-1;resetPlayerUI()}
   else{cur=Math.min(cur,list.length-1);paint(cur)}
  }else if(list.length)paint(0);else resetPlayerUI();
- tip('歌单已更新 · 共 '+list.length+' 首')}
+ tip('歌单已更新',1)}
 function startVersionWatch(){if(verWatch)clearInterval(verWatch);
  verWatch=setInterval(pollVersion,15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollVersion()});
