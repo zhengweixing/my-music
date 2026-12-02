@@ -416,8 +416,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  :root{--pane:clamp(360px,46vw,620px)}
  body{background:#08080d}
  .ft{inset:0 auto 0 0;width:var(--pane);transform:none!important;border-right:1px solid var(--line);overflow:hidden}
- .ft .inner{max-width:none;padding:calc(8px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
- .fttop{min-height:30px}
+ .ft .inner{max-width:none;padding:calc(env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
+ .fttop{min-height:46px}
+ .ftmenu{font-size:20px}
  .ftcover{width:min(30vh,60%);height:auto;aspect-ratio:1/1;margin:0 auto 8px}
  .fttop .down{display:none}
  .vinyl-label{font-size:32px}
@@ -432,7 +433,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  .app{margin-left:var(--pane);max-width:none;padding:calc(74px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
  .app .lh{max-width:760px;margin:0 auto 8px}
  .app ol{max-width:760px;margin:0 auto}
- #topbar{left:var(--pane)}
+ #topbar{left:var(--pane);height:calc(46px + env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+ #menuToggle{left:16px;font-size:20px}
+ #barTitle{font-size:15px;letter-spacing:.5px}
+ .app{padding-top:calc(46px + env(safe-area-inset-top) + 14px)}
  body.ft-open #topbar{display:flex}
  body.ft-open #topbar.dw-on{display:none}
  .mini{display:none}
