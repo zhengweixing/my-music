@@ -418,7 +418,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  .ft{inset:0 auto 0 0;width:var(--pane);transform:none!important;border-right:1px solid var(--line);overflow:hidden}
  .ft .inner{max-width:none;padding:calc(8px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
  .fttop{min-height:30px}
- .ftcover{width:min(30vh,60%);height:min(30vh,60%);margin:0 auto 8px}
+ .ftcover{width:min(30vh,60%);height:auto;aspect-ratio:1/1;margin:0 auto 8px}
+ .fttop .down{display:none}
  .vinyl-label{font-size:32px}
  .singer{margin-bottom:6px}.singer .tt{font-size:15px}
  .lyrics{max-height:20vh;margin-bottom:6px;overflow:hidden}
@@ -440,7 +441,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
  .lyrics{display:none}
  .eq{display:none}
- .ftcover{width:min(34vh,52%);height:min(34vh,52%);margin:0 auto 4px}
+ .ftcover{width:min(34vh,52%);height:auto;aspect-ratio:1/1;margin:0 auto 4px}
  .ft .inner{padding-top:calc(6px + env(safe-area-inset-top))}
 }
 </style></head><body>
