@@ -320,7 +320,8 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .fttop{position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;min-height:40px;flex:0 0 auto}
 .ftmenu{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:22px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:4px 6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .fthandle{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.38)}
-.fttop .down{font-size:26px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:0}
+.fttop .down{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;line-height:1}
+.fttop .down svg{display:block;width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
 .fttop .ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;color:#fff;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.5);letter-spacing:.5px}
 .timerbtn{display:flex;align-items:center;gap:5px;height:28px;padding:0 11px;font-size:12px;color:rgba(255,255,255,.85);border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:18px;cursor:pointer;z-index:2}
 .timerbtn.on{color:var(--brand);border-color:rgba(0,224,164,.45);background:rgba(0,224,164,.12)}
@@ -452,7 +453,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
   <div class="fthandle" id="fthandle"></div>
   <button class="ftmenu" id="ftMenuToggle" title="播放模式">☰</button>
   <span class="ttl" id="ftTitle">听歌模式</span>
-  <button class="down" id="ftClose" title="收起">⌄</button>
+  <button class="down" id="ftClose" title="收起" aria-label="收起"><svg viewBox="0 0 24 24"><path d="M6.2 9.3a1 1 0 0 1 1.4 0L12 13.7l4.4-4.4a1 1 0 1 1 1.4 1.4l-5.1 5.1a1 1 0 0 1-1.4 0L6.2 10.7a1 1 0 0 1 0-1.4z"/></svg></button>
  </div>
  <div class="ftbody">
  <div class="ftcover" id="ftcover"><div class="vinyl" id="vinyl"><div class="vinyl-label" id="vinylLabel">♪</div></div><div class="tonearm" id="tonearm"></div></div>
