@@ -319,7 +319,6 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .ftbottom{position:relative;z-index:20;flex:0 0 auto;padding-top:2px;margin-top:auto}
 .fttop{position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;min-height:40px;flex:0 0 auto}
 .ftmenu{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:22px;color:#fff;cursor:pointer;line-height:1;border:0;background:transparent;padding:4px 6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.fthandle{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.38)}
 .fttop .down{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;line-height:1}
 .fttop .down svg{display:block;width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
 .fttop .ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;color:#fff;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.5);letter-spacing:.5px}
@@ -413,7 +412,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  body{background:#08080d}
  .ft{inset:0 auto 0 0;width:var(--pane);transform:none!important;border-right:1px solid var(--line);overflow:hidden}
  .ft .inner{max-width:none;padding:calc(8px + env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
- .fthandle{display:none}
  .fttop{min-height:30px}
  .ftcover{width:min(30vh,60%);height:min(30vh,60%);margin:0 auto 8px}
  .vinyl-label{font-size:32px}
@@ -454,7 +452,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 </div>
 <div class="ft" id="ft"><div class="ftbg" id="ftbg"></div><div class="inner">
  <div class="fttop">
-  <div class="fthandle" id="fthandle"></div>
   <button class="ftmenu" id="ftMenuToggle" title="播放模式">☰</button>
   <span class="ttl" id="ftTitle">听歌模式</span>
   <button class="down" id="ftClose" title="收起" aria-label="收起"><svg viewBox="0 0 24 24"><path d="M6.2 9.3a1 1 0 0 1 1.4 0L12 13.7l4.4-4.4a1 1 0 1 1 1.4 1.4l-5.1 5.1a1 1 0 0 1-1.4 0L6.2 10.7a1 1 0 0 1 0-1.4z"/></svg></button>
@@ -735,12 +732,17 @@ $('#seek').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.targ
 audio.ontimeupdate=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;$('#seek').value=Math.round(p*1000);$('#mbar').style.width=(p*100)+'%';$('#cur').textContent=fmt(audio.currentTime);updateLyrics()};
 audio.onseeked=updateLyrics;
 audio.onloadedmetadata=()=>{$('#dur').textContent=fmt(audio.duration||(list[cur]&&list[cur].duration))};
-audio.onended=()=>{const n=pickNext();if(n>=0){downloadOne(n).then(()=>play(n))}else{setPlaying(false);tip('歌单播放完毕')}};
+audio.onended=()=>{const n=pickNext();if(n>=0){setPlaying(false);
+  // 先切到下一首并立即开播（本地直接播，在线直接流播），下载只做后台缓存，不阻塞播放
+  play(n);if(!(list[n]&&list[n].local))downloadOne(n,true)}
+ else{setPlaying(false);tip('歌单播放完毕')}};
 audio.onerror=()=>{setPlaying(false);tip('音频加载失败')};
-async function downloadOne(i){if(downloading||i<0||i>=list.length)return false;downloading=true;tip('正在下载：'+(list[i].title||'')+'…');
+async function downloadOne(i,bg){if(i<0||i>=list.length)return false;if(list[i]&&list[i].local)return true;
+ if(!bg&&downloading)return false;
+ if(!bg){downloading=true;tip('正在下载：'+(list[i].title||'')+'…')}
  try{const r=await fetch('/api/download/'+origIdx(i)+modeQS()),d=await r.json();if(!d.ok)throw new Error(d.error||'download failed');
   list[i].local=true;list[i].file=d.file;render();if(i===cur)paint(i);return true}
- catch(e){tip('下载失败：'+e.message);return false}finally{downloading=false}}
+ catch(e){if(!bg)tip('下载失败：'+e.message);return false}finally{if(!bg)downloading=false}}
 $('#dlall').onclick=async()=>{for(let i=0;i<list.length;i++){if(!list[i].local)await downloadOne(i)}tip('全部下载完成',1)};
 // sleep timer: pick 30/60/120 min, countdown then pause
 let timerEnd=0,timerTotal=0,timerInt=null,timerMin=0;
