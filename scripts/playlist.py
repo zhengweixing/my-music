@@ -446,9 +446,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  body.ft-lite #topbar{display:none}
  body.ft-lite .lyricpanel{display:flex}
  body.ft-lite #navlist .pmi{color:#fff}
- /* 歌词面板区域：让左侧 ftbg 只铺右半屏，背景与播放面板同源 */
- body.ft-lite .ftbg{left:var(--pane);background-color:#08080d!important}
- body.ft-lite .ft{background:#08080d}
+ /* 歌词面板区域：只给右侧补一层与播放页同源的渐变底，左侧播放页主题保持不变 */
+ .lyricpanel{background:transparent}
+ .lyricpanel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--lpbg,#08080d);transition:background .7s}
 }
 /* 横屏歌词面板：默认隐藏，仅列表收起时在右半屏显示 */
 .lyricpanel{display:none;position:fixed;top:0;right:0;bottom:0;left:var(--pane,46vw);z-index:40;flex-direction:column;padding:calc(env(safe-area-inset-top)) 26px calc(14px + env(safe-area-inset-bottom));background:transparent;transform:none}
@@ -459,10 +460,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lyricpanel .pl.cur{font-size:30px;line-height:1.45;font-weight:800;color:#fff;white-space:normal;padding:8px 0;letter-spacing:.5px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .lyricpanel .pl.cur.near{font-size:24px;font-weight:700;color:rgba(255,255,255,.72);padding:4px 0;display:block;white-space:nowrap;text-overflow:ellipsis}
 .lyricpanel .pl.far{opacity:.7}
-.lyricpanel .lpmt{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:44px;padding-top:10px}
-.lyricpanel .lpmt .tt{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lyricpanel .lpmt .nm{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lyricpanel .lpmt .sp{flex:1}
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
  /* 矮屏车载：歌词保留，最小显示一行当前句；封面按剩余空间收紧 */
  .lyrics{min-height:30px;margin:2px 0 6px;padding:0}
@@ -520,13 +517,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  </div>
  </div>
 </div></div>
-<div class="lyricpanel" id="lyricPanel">
- <div class="lpbody" id="lpLyrics"><div class="pl">♪ 暂无歌词</div></div>
- <div class="lpmt">
-  <div class="tt" id="lpTitle">未知歌曲</div>
-  <div class="sp"></div>
- </div>
-</div>
+<div class="lyricpanel" id="lyricPanel"><div class="lpbody" id="lpLyrics"><div class="pl">♪ 暂无歌词</div></div></div>
 <div class="dwmask" id="dwmask"></div>
 <aside class="dw" id="dw">
  <div class="dh"><div class="dlogo">♪</div><div class="dt"><h2>听歌模式</h2><p>选择播放模式</p></div></div>
@@ -633,7 +624,6 @@ function lpSlots(){const box=$('#lpLyrics');if(!box)return 2;
  const h=box.clientHeight||0;const row=42,curH=48;
  return Math.max(1,Math.min(6,Math.floor((h-curH)/2/row)))}
 function renderLP(){const box=$('#lpLyrics');if(!box)return;
- const ttl=$('#lpTitle');if(ttl)ttl.textContent=(list[cur]&&list[cur].title)||'未知歌曲';
  if(!lyricLines.length){box.innerHTML='<div class="pl">♪ 暂无歌词</div>';return}
  const synced=lyricMode==='synced'&&lyricIdx>=0;
  const n=lpSlots(),center=synced?lyricIdx:0;
@@ -708,11 +698,13 @@ function deleteSong(i){if(i<0||i>=list.length)return;
  if(cur>=0)paint(cur);else resetPlayerUI();
  tip('已删除：'+(it.title||''))}
 function resetPlayerUI(){document.getElementById('bg').style.background=glow(0);document.getElementById('ftbg').style.background=glowBright(0);
+ const lp=document.getElementById('lyricPanel');if(lp)lp.style.setProperty('--lpbg',glowBright(0));
  const mc=document.getElementById('miniC');if(mc){mc.style.background=grad(0);mc.textContent='♪'}
  document.getElementById('miniN').textContent='未播放';document.getElementById('miniA').textContent='点列表开始';
  document.getElementById('songTitle').textContent='未知歌曲';document.getElementById('singer').textContent='未知歌手';
  $('#navlist').classList.remove('on');$('#dlsocial').classList.remove('local');$('#dlsocial span').textContent='在线';lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 暂无歌词','我的音乐')}
 function paint(i){const it=list[i];if(!it)return;document.getElementById('bg').style.background=glow(i);document.getElementById('ftbg').style.background=glowBright(i);
+ const lp=document.getElementById('lyricPanel');if(lp)lp.style.setProperty('--lpbg',glowBright(i));
  const g=grad(i);
  const mc=document.getElementById('miniC');if(mc){mc.style.background=g;mc.innerHTML=coverHTML(i,it)}
  const vl=document.getElementById('vinylLabel');if(vl){vl.style.background=g;vl.innerHTML=coverHTML(i,it,true)}
