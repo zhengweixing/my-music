@@ -443,10 +443,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  .dw{width:min(44vw,360px)}
 }
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
- .lyrics{display:none}
+ /* 矮屏车载：歌词保留，最小显示一行当前句；封面按剩余空间收紧 */
+ .lyrics{min-height:30px;margin:2px 0 6px;padding:0}
+ .ly{font-size:12px;line-height:1.4}
+ .ly.cur{font-size:15px;line-height:1.35;padding:1px 0;margin:0;display:block;white-space:nowrap;text-overflow:ellipsis}
  .eq{display:none}
- .ftcover{width:min(34vh,52%);height:auto;aspect-ratio:1/1;margin:0 auto 4px}
- .ft .inner{padding-top:calc(6px + env(safe-area-inset-top))}
+ .ftcover{width:min(30vh,44%);height:auto;aspect-ratio:1/1;margin:0 auto 4px}
+ .ft .inner{padding:calc(env(safe-area-inset-top)) 18px calc(6px + env(safe-area-inset-bottom))}
 }
 </style></head><body>
 <div class="bg" id="bg"></div>
@@ -579,9 +582,12 @@ function parseLRC(src){const rows=[];String(src||'').split(/\r?\n/).forEach(line
  tags.forEach(m=>rows.push({t:parseInt(m[1],10)*60+parseFloat(m[2]),text}))});
  return rows.sort((a,b)=>a.t-b.t)}
 function showLyricPlaceholder(a,b){const box=$('#lyricsBox');box.innerHTML='';[a,b].forEach((t,k)=>{if(!t)return;const d=document.createElement('div');d.className='ly'+(k===1?' cur':'');d.textContent=t;box.appendChild(d)})}
-function lyricSlots(){const box=$('#lyricsBox');if(!box)return 2;
+function lyricSlots(){const box=$('#lyricsBox');if(!box)return 1;
  const h=box.clientHeight||0,cur=box.querySelector('.ly.cur'),curH=cur?cur.offsetHeight:34;
- const row=Math.max(22,Math.round(h>420?26:23));
+ const fs=parseFloat(getComputedStyle(box).fontSize)||14;
+ const row=Math.max(16,Math.round(fs*1.7));
+ // 空间只够当前句 → 最小显示 1 行；够多就逐行加，最多 5 行上下文
+ if(h<curH+row*2)return 0;
  return Math.max(1,Math.min(5,Math.floor((h-curH)/2/row)))}
 function renderLyrics(){const box=$('#lyricsBox');if(!box)return;
  if(!lyricLines.length){const html=['♪ 暂无歌词'];if(list[cur]&&list[cur].title)html.push(list[cur].title);
