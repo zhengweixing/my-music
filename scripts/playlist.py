@@ -413,7 +413,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  .dwlist{touch-action:pan-y;overscroll-behavior:contain}
 }
 @media (orientation:landscape) and (min-width:680px){
- :root{--pane:clamp(360px,46vw,620px)}
+ /* 左侧播放面板：高度决定宽度（约 0.82 倍高，限 380~560px），所以改横屏分辨率时版面不跳；右侧吃满剩余宽度 */
+ :root{--pane:clamp(380px,calc(82vh),560px)}
  body{background:#08080d}
  .ft{inset:0 auto 0 0;width:var(--pane);transform:none!important;border-right:1px solid var(--line);overflow:hidden}
  .ft .inner{max-width:none;padding:calc(env(safe-area-inset-top)) 18px calc(8px + env(safe-area-inset-bottom))}
