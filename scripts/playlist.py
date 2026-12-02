@@ -384,6 +384,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radi
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 0 6px;flex:0 0 auto}
 .nav .ni{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:12px;color:rgba(255,255,255,.64);cursor:pointer}
+/* 上一首/下一首：传统播放器图标（双三角+竖线），不显示文字 */
+.nav .ni.skip{flex:0 0 auto;width:52px;color:#fff;opacity:.92;transition:opacity .2s,transform .15s}
+.nav .ni.skip:active{transform:scale(.9);opacity:.6}
+.nav .ni.skip svg{width:26px;height:26px;fill:currentColor;display:block;filter:drop-shadow(0 1px 5px rgba(0,0,0,.45))}
 .nav .ni.on{color:#fff;font-weight:600}
 #navlist,#navmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #navlist .pmi,#navmore .pmi{font-size:18px;line-height:1;color:var(--brand);display:flex;align-items:center;justify-content:center;height:18px}
@@ -478,9 +482,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  <div class="bar2"><span class="tm" id="cur">0:00</span><input type="range" id="seek" value="0" max="1000"><span class="tm" id="dur">0:00</span></div>
  <div class="nav">
   <span class="ni" id="navlist"><span class="pmi"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></span><span class="pmn">列表</span></span>
-  <span class="ni" id="navprev">上一首</span>
+  <span class="ni skip" id="navprev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zm3.1 7 9.4 6.4V5.6z"/></svg></span>
   <span class="playbig" id="playbig"><svg id="pbi" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-  <span class="ni" id="navnext">下一首</span>
+  <span class="ni skip" id="navnext" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM5.5 5.6v12.8L14.9 12z"/></svg></span>
   <span class="ni" id="navmore"><span class="pmi">⇢</span><span class="pmn">顺序</span></span>
  </div>
  </div>
