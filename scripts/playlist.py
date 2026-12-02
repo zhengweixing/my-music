@@ -377,6 +377,11 @@ html.ft-lock,html.ft-lock body{overflow:hidden;height:100%}
 .social .s svg{width:17px;height:17px;fill:currentColor;display:block;flex:0 0 auto}
 .social .s span{display:flex;align-items:center;line-height:1}
 .social .sp{flex:1}
+/* 在线/本地 按钮：与定时按钮同一套胶囊样式，图标与文字垂直居中 */
+.social .s.chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 11px;font-size:12px;color:rgba(255,255,255,.85);border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:18px;line-height:1;box-sizing:border-box}
+.social .s.chip svg{width:15px;height:15px;margin:0;fill:currentColor;display:block;flex:0 0 auto}
+.social .s.chip>span{display:inline-flex;align-items:center;height:15px;line-height:1;font-size:12px}
+.social .s.chip.local{color:var(--brand);border-color:rgba(0,224,164,.45);background:rgba(0,224,164,.12)}
 .bar2{display:flex;align-items:center;gap:12px;margin:2px 0 12px;flex:0 0 auto}
 .tm{font-size:11.5px;color:rgba(255,255,255,.72);width:38px;text-align:center;font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:rgba(255,255,255,.28);outline:none;cursor:pointer;flex:1}
@@ -465,7 +470,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  </div>
  <div class="ftbottom">
  <div class="social">
-  <span class="s" id="dlsocial"><svg viewBox="0 0 24 24"><path d="M12 3v12l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V3zm-7 15h14v2H5z"/></svg><span>下载</span></span>
+  <span class="s chip" id="dlsocial"><svg viewBox="0 0 24 24"><path d="M12 3v12l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V3zm-7 15h14v2H5z"/></svg><span>下载</span></span>
   <span class="sp"></span>
   <button class="timerbtn" id="timerBtn"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm-1-13h2v6l4 2-1 1.7-5-2.7z"/></svg><span id="timerLabel">定时</span></button>
   <div class="timermenu" id="timerMenu">
@@ -652,7 +657,7 @@ function resetPlayerUI(){document.getElementById('bg').style.background=glow(0);
  const mc=document.getElementById('miniC');if(mc){mc.style.background=grad(0);mc.textContent='♪'}
  document.getElementById('miniN').textContent='未播放';document.getElementById('miniA').textContent='点列表开始';
  document.getElementById('songTitle').textContent='未知歌曲';document.getElementById('singer').textContent='未知歌手';
- $('#navlist').classList.remove('on');$('#dlsocial span').textContent='在线';lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 暂无歌词','我的音乐')}
+ $('#navlist').classList.remove('on');$('#dlsocial').classList.remove('local');$('#dlsocial span').textContent='在线';lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 暂无歌词','我的音乐')}
 function paint(i){const it=list[i];if(!it)return;document.getElementById('bg').style.background=glow(i);document.getElementById('ftbg').style.background=glowBright(i);
  const g=grad(i);
  const mc=document.getElementById('miniC');if(mc){mc.style.background=g;mc.innerHTML=coverHTML(i,it)}
@@ -661,6 +666,7 @@ function paint(i){const it=list[i];if(!it)return;document.getElementById('bg').s
  document.getElementById('songTitle').textContent=it.title||'未知歌曲';
  document.getElementById('singer').textContent=it.artist||'未知歌手';
  $('#navlist').classList.toggle('on',!!it.local);
+ $('#dlsocial').classList.toggle('local',!!it.local);
  $('#dlsocial span').textContent=it.local?'本地':'在线';
  loadLyrics(i)}
 function play(i,auto){if(i<0||i>=list.length)return;cur=i;render();paint(i);const it=list[i];
