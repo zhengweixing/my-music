@@ -441,20 +441,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  body.ft-open #topbar.dw-on{display:none}
  .mini{display:none}
  .dw{width:min(44vw,360px)}
- /* 列表收起 = 纯歌词模式：播放面板铺满全屏，大字幕居中 */
- body.ft-lite .ft{width:100%;border-right:0}
- body.ft-lite .ft .inner{max-width:min(900px,92vw);margin:0 auto;padding:calc(env(safe-area-inset-top)) 32px calc(14px + env(safe-area-inset-bottom))}
- body.ft-lite .fttop{min-height:46px}
- body.ft-lite .fttitle-wrap,body.ft-lite .singer{display:none}
- body.ft-lite .ftcover{display:none}
- body.ft-lite .lyrics{margin:0 0 4px;min-height:0}
- body.ft-lite .ly{font-size:17px;line-height:1.9;opacity:.5}
- body.ft-lite .ly.cur{font-size:30px;line-height:1.5;padding:8px 0;font-weight:800;letter-spacing:.5px}
- body.ft-lite .lyrics .ly-empty{font-size:17px}
+ /* 列表收起 = 右侧换成歌词面板（仍是分二屏，左播放 / 右歌词） */
  body.ft-lite .app{display:none}
  body.ft-lite #topbar{display:none}
+ body.ft-lite .lyricpanel{display:flex}
  body.ft-lite #navlist .pmi{color:#fff}
 }
+/* 横屏歌词面板：默认隐藏，仅列表收起时在右半屏显示 */
+.lyricpanel{display:none;position:fixed;top:0;right:0;bottom:0;left:var(--pane,46vw);z-index:40;flex-direction:column;padding:calc(env(safe-area-inset-top)) 26px calc(14px + env(safe-area-inset-bottom));background:#08080d;transform:none}
+.lyricpanel .lpbody{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);
+ mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.lyricpanel .pl{font-size:18px;line-height:2.1;color:rgba(255,255,255,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:color .25s,font-size .25s}
+.lyricpanel .pl.cur{font-size:30px;line-height:1.45;font-weight:800;color:#fff;white-space:normal;padding:8px 0;letter-spacing:.5px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.lyricpanel .pl.cur.near{font-size:24px;font-weight:700;color:rgba(255,255,255,.72);padding:4px 0;display:block;white-space:nowrap;text-overflow:ellipsis}
+.lyricpanel .pl.far{opacity:.7}
+.lyricpanel .lpmt{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:44px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.lyricpanel .lpmt .tt{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyricpanel .lpmt .nm{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyricpanel .lpmt .sp{flex:1}
+.lyricpanel .lpmt .lpclose{flex:0 0 auto;font-size:12px;color:var(--sub);border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:0 12px;height:28px;display:flex;align-items:center;gap:4px;cursor:pointer}
 @media (orientation:landscape) and (min-width:680px) and (max-height:480px){
  /* 矮屏车载：歌词保留，最小显示一行当前句；封面按剩余空间收紧 */
  .lyrics{min-height:30px;margin:2px 0 6px;padding:0}
@@ -512,6 +518,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  </div>
  </div>
 </div></div>
+<div class="lyricpanel" id="lyricPanel">
+ <div class="lpbody" id="lpLyrics"><div class="pl">♪ 暂无歌词</div></div>
+ <div class="lpmt">
+  <div class="tt" id="lpTitle">未知歌曲</div>
+  <div class="sp"></div>
+  <div class="lpclose" id="lpClose">收起歌词</div>
+ </div>
+</div>
 <div class="dwmask" id="dwmask"></div>
 <aside class="dw" id="dw">
  <div class="dh"><div class="dlogo">♪</div><div class="dt"><h2>听歌模式</h2><p>选择播放模式</p></div></div>
@@ -604,13 +618,28 @@ function lyricSlots(){const box=$('#lyricsBox');if(!box)return 1;
  return Math.max(1,Math.min(5,Math.floor((h-curH)/2/row)))}
 function renderLyrics(){const box=$('#lyricsBox');if(!box)return;
  if(!lyricLines.length){const html=['♪ 暂无歌词'];if(list[cur]&&list[cur].title)html.push(list[cur].title);
-  showLyricPlaceholder(html[0],html[1]||'');return}
+  showLyricPlaceholder(html[0],html[1]||'');renderLP();return}
  const synced=lyricMode==='synced'&&lyricIdx>=0;
  const n=lyricSlots(),center=synced?lyricIdx:0;
  const start=Math.max(0,center-n),end=Math.min(lyricLines.length,start+n*2+1);
  const out=[];
  for(let k=start;k<end;k++){const d=Math.abs(k-center);
   out.push('<div class="ly'+(k===center?' cur':'')+(d>0?' far':'')+'">'+esc(lyricLines[k].text||'♪')+'</div>')}
+ box.innerHTML=out.join('');
+ renderLP()}
+// 右侧歌词面板（横屏列表收起时显示）：按面板高度算上下各几行
+function lpSlots(){const box=$('#lpLyrics');if(!box)return 2;
+ const h=box.clientHeight||0;const row=42,curH=48;
+ return Math.max(1,Math.min(6,Math.floor((h-curH)/2/row)))}
+function renderLP(){const box=$('#lpLyrics');if(!box)return;
+ const ttl=$('#lpTitle');if(ttl)ttl.textContent=(list[cur]&&list[cur].title)||'未知歌曲';
+ if(!lyricLines.length){box.innerHTML='<div class="pl">♪ 暂无歌词</div>';return}
+ const synced=lyricMode==='synced'&&lyricIdx>=0;
+ const n=lpSlots(),center=synced?lyricIdx:0;
+ const start=Math.max(0,center-n),end=Math.min(lyricLines.length,start+n*2+1);
+ const out=[];
+ for(let k=start;k<end;k++){const d=k-center,ad=Math.abs(d);
+  out.push('<div class="pl'+(d===0?' cur':'')+(ad===1?' near':'')+(ad>1?' far':'')+'">'+esc(lyricLines[k].text||'♪')+'</div>')}
  box.innerHTML=out.join('')}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function loadLyrics(i){const req=++lyricReq;lyricLines=[];lyricIdx=-1;lyricMode='';showLyricPlaceholder('♪ 正在查找歌词…','');
@@ -734,9 +763,10 @@ $('#playbig').onclick=()=>toggle();$('#mpp').onclick=e=>{e.stopPropagation();tog
 function toggle(){if(cur<0){play(0);return}if(audio.paused)audio.play().then(()=>setPlaying(true)).catch(e=>tip(e.message));else{audio.pause();setPlaying(false)}}
 $('#navprev').onclick=()=>{const i=pickPrev();if(i>=0)play(i)};$('#navnext').onclick=()=>{const i=pickNext();if(i>=0)play(i)};
 $('#mprev').onclick=e=>{e.stopPropagation();const i=pickPrev();if(i>=0)play(i)};$('#mnext').onclick=e=>{e.stopPropagation();const i=pickNext();if(i>=0)play(i)};
-function ftCenter(){openFT();document.body.classList.remove('ft-lite')}function toggleList(){const on=document.body.classList.toggle('ft-lite');if(on)setTimeout(()=>{if(lyricLines.length)renderLyrics()},80)}
+function ftCenter(){openFT();document.body.classList.remove('ft-lite')}function toggleList(){const on=document.body.classList.toggle('ft-lite');if(on)setTimeout(renderLP,60)}
 $('#dlsocial').onclick=()=>{if(cur<0)return;downloadOne(cur)};$('#navmore').onclick=cyclePM;
 $('#navlist').onclick=()=>{const wide=window.matchMedia('(orientation:landscape) and (min-width:680px)').matches;if(wide)toggleList();else closeFT()};
+$('#lpClose').onclick=()=>{document.body.classList.remove('ft-lite')};
 // 播放页手势：上/下滑=上一首/下一首，右滑=打开听歌模式，左滑=回到播放列表
 let gx0=null,gy0=null,gLock=null,gReady=false;
 const landMQ=window.matchMedia('(orientation:landscape) and (min-width:680px)');
