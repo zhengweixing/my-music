@@ -447,6 +447,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
  body.ft-lite #topbar{display:none}
  body.ft-lite .lyricpanel{display:flex}
  body.ft-lite #navlist .pmi{color:#fff}
+ /* 右侧已显示大歌词时，左侧不再重复显示歌词，把空间让给封面 */
+ body.ft-lite .ftmeta .lyrics{display:none}
+ body.ft-lite .ftcover{width:min(34vh,62%);margin:auto auto 10px}
+ body.ft-lite .ftmeta{justify-content:center}
  /* 歌词面板区域：只给右侧补一层与播放页同源的渐变底，左侧播放页主题保持不变 */
  .lyricpanel{background:transparent}
  .lyricpanel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
